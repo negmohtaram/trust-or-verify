@@ -9,7 +9,7 @@ description = "When should an LLM trust a tool result, verify it, or abstain?"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["certifi>=2024.2.2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
