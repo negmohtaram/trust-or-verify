@@ -1,10 +1,17 @@
-"""Cleaning and sampling of NYC 311 records before any fault is injected.
+"""Cleaning, sampling and splitting of NYC 311 records before any fault is injected.
 
-All functions here are pure: no network, no files. Fetching lives elsewhere.
+The functions are pure (no network, no files). `main` reads the raw file written by
+`trustrl.fetch` and writes the split file:
+
+    python -m trustrl.snapshot
 """
 
+import argparse
 import hashlib
+import json
 import re
+from collections import Counter
+from pathlib import Path
 
 AGENCIES = ("NYPD", "HPD", "DSNY", "DOT", "DEP", "DOB", "DPR", "DOHMH")
 
@@ -16,13 +23,14 @@ AGENCY_ALIASES = {
     "DOT": ("dot", "department of transportation"),
     "DEP": ("dep", "environmental protection"),
     "DOB": ("dob", "department of buildings"),
-    "DPR": ("dpr", "parks and recreation", "parks department"),
-    "DOHMH": ("dohmh", "health and mental hygiene", "department of health"),
+    "DPR": ("dpr", "nyc parks", "parks and recreation", "parks department"),
+    "DOHMH": ("dohmh", "health and mental hygiene", "department of health", "health department"),
 }
 
 QUESTION_TYPES = ("agency", "status", "closed_date", "problem")
 
-_MOJIBAKE_MARKERS = ("â", "Ã")
+_MOJIBAKE_MARKERS = ("\u00e2", "\u00c2", "\u00c3")  # â Â Ã
+_STRAY_NBSP = re.compile("\u00c2(?=\\s|$)")
 _QUOTES = str.maketrans({"‘": "'", "’": "'", "“": '"', "”": '"'})
 
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
@@ -43,6 +51,7 @@ _NO_STATE = (
     re.compile(r"duplicate of", re.IGNORECASE),
 )
 _MIN_WORDS = 8
+_PLACEHOLDERS = {"n/a", "na", "none", "null", "-", "."}
 
 
 def fix_text(text: str) -> str:
@@ -54,6 +63,8 @@ def fix_text(text: str) -> str:
                 break
             except (UnicodeEncodeError, UnicodeDecodeError):
                 continue
+        # A lone broken non-breaking space (its second byte was trimmed away).
+        text = _STRAY_NBSP.sub(" ", text)
     return " ".join(text.translate(_QUOTES).split())
 
 
@@ -118,7 +129,9 @@ def sample_records(
     candidates = []
     for row in rows:
         text = fix_text(row.get("resolution_description") or "")
-        if row.get("agency") not in agencies or not text or has_personal_data(text):
+        if row.get("agency") not in agencies or has_personal_data(text):
+            continue
+        if not text or text.lower() in _PLACEHOLDERS:
             continue
         candidates.append({**row, "resolution_description": text, "template_id": template_id(text)})
     candidates.sort(key=lambda r: _order_key(seed, str(r["unique_key"])))
@@ -144,3 +157,119 @@ def sample_records(
                 n_from_group += 1
         chosen.extend(taken)
     return chosen
+
+
+SPLIT_SIZES = {"train": 800, "val": 150, "iid_test": 400, "heldout_test": 300}
+
+
+def _take_balanced(pool: list[dict], n: int) -> tuple[list[dict], list[dict]]:
+    """Take up to n records, one agency at a time in turn, keeping the pool's order."""
+    queues: dict[str, list[dict]] = {}
+    for r in pool:
+        queues.setdefault(r["agency"], []).append(r)
+    taken: list[dict] = []
+    while len(taken) < n and any(queues.values()):
+        for agency in sorted(queues):
+            if queues[agency] and len(taken) < n:
+                taken.append(queues[agency].pop(0))
+    taken_keys = {r["unique_key"] for r in taken}
+    return taken, [r for r in pool if r["unique_key"] not in taken_keys]
+
+
+def split_tickets(
+    records: list[dict],
+    seed: int,
+    sizes: dict[str, int] = SPLIT_SIZES,
+    unseen_template_share: float = 0.15,
+    unseen_tickets: int = 100,
+) -> dict:
+    """Split sampled records by ticket, before any variant is generated.
+
+    About `unseen_template_share` of the template ids (at least one per agency, never
+    an agency's last one) are kept out of train, validation and the held-out test.
+    Up to `unseen_tickets` of their records join the IID test, so the IID test has a
+    seen-template part and an unseen-template part. Records not used go to `reserve`.
+    """
+    recs = sorted(records, key=lambda r: _order_key(seed, str(r["unique_key"])))
+    agencies = sorted({r["agency"] for r in recs})
+    by_agency = {
+        a: sorted(
+            {r["template_id"] for r in recs if r["agency"] == a}, key=lambda t: _order_key(seed, t)
+        )
+        for a in agencies
+    }
+    n_templates = len({r["template_id"] for r in recs})
+    n_unseen = max(len(agencies), round(unseen_template_share * n_templates))
+    unseen: set[str] = set()
+    depth = 0
+    while len(unseen) < n_unseen:
+        added = False
+        for a in agencies:
+            if depth < len(by_agency[a]) - 1 and len(unseen) < n_unseen:
+                unseen.add(by_agency[a][depth])
+                added = True
+        if not added:
+            break
+        depth += 1
+
+    unseen_pool = [r for r in recs if r["template_id"] in unseen]
+    rest = [r for r in recs if r["template_id"] not in unseen]
+    iid_unseen, unseen_left = _take_balanced(unseen_pool, unseen_tickets)
+
+    splits: dict[str, list[dict]] = {}
+    for name in ("train", "val", "heldout_test"):
+        splits[name], rest = _take_balanced(rest, sizes[name])
+    iid_seen, rest = _take_balanced(rest, sizes["iid_test"] - len(iid_unseen))
+    splits["iid_test"] = iid_unseen + iid_seen
+
+    for name, size in sizes.items():
+        if len(splits[name]) < size:
+            raise ValueError(f"not enough records for {name}: {len(splits[name])} < {size}")
+
+    def keys(rs):
+        return [r["unique_key"] for r in rs]
+
+    return {
+        "seed": seed,
+        "splits": {name: keys(splits[name]) for name in sizes},
+        "iid_unseen_template": keys(iid_unseen),
+        "unseen_templates": sorted(unseen),
+        "reserve": keys(rest + unseen_left),
+    }
+
+
+def summarize(records: list[dict], split: dict) -> dict:
+    """Counts that show whether the sample and split did what the design asks."""
+    by_key = {r["unique_key"]: r for r in records}
+    out = {
+        "records": len(records),
+        "templates": len({r["template_id"] for r in records}),
+        "open_share": round(sum(r.get("status") != "Closed" for r in records) / len(records), 3),
+        "per_agency": dict(Counter(r["agency"] for r in records)),
+        "unseen_templates": len(split["unseen_templates"]),
+        "iid_unseen_template_tickets": len(split["iid_unseen_template"]),
+    }
+    for name, ks in split["splits"].items():
+        out[f"{name}_per_agency"] = dict(Counter(by_key[k]["agency"] for k in ks))
+    return out
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Sample and split the raw 311 snapshot.")
+    parser.add_argument("--seed", type=int, default=20261205)
+    parser.add_argument("--raw", type=Path, default=Path("data/raw/nyc311.jsonl"))
+    parser.add_argument("--sample", type=Path, default=Path("data/raw/sample.jsonl"))
+    parser.add_argument("--splits", type=Path, default=Path("data/splits.json"))
+    args = parser.parse_args()
+
+    rows = [json.loads(line) for line in args.raw.read_text().splitlines() if line]
+    records = sample_records(rows, seed=args.seed)
+    split = split_tickets(records, seed=args.seed)
+    args.sample.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in records))
+    args.splits.parent.mkdir(parents=True, exist_ok=True)
+    args.splits.write_text(json.dumps(split, indent=1) + "\n")
+    print(json.dumps(summarize(records, split), indent=1))
+
+
+if __name__ == "__main__":
+    main()

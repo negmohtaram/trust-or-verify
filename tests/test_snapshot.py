@@ -8,6 +8,7 @@ from trustrl.snapshot import (
     fix_text,
     has_personal_data,
     sample_records,
+    split_tickets,
     template_id,
 )
 
@@ -45,6 +46,11 @@ def test_fix_text_repairs_latin1_mojibake():
 
 def test_fix_text_repairs_cp1252_mojibake():
     assert fix_text(cp1252_mojibake("Transportation’s")) == "Transportation's"
+
+
+def test_fix_text_repairs_a_broken_non_breaking_space():
+    assert fix_text(latin1_mojibake("vehicle.\u00a0Your request")) == "vehicle. Your request"
+    assert fix_text("Administrative Code.\u00c2") == "Administrative Code."
 
 
 def test_fix_text_keeps_clean_text_and_tidies_spacing():
@@ -105,6 +111,17 @@ def test_restored_text_is_evidence_for_status():
 def test_duplicate_and_short_texts_carry_no_status_evidence():
     assert evidence_level(HPD_DUPLICATE, "status") == "none"
     assert evidence_level("Closed.", "status") == "none"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "NYC Parks performed the work necessary to correct the condition.",
+        "The NYC Health Department has responded to your service request.",
+    ],
+)
+def test_agencies_are_found_under_the_names_they_use_in_text(text):
+    assert evidence_level(text, "agency") == "informative"
 
 
 def test_short_agency_abbreviations_need_word_boundaries():
@@ -186,9 +203,10 @@ def test_sample_drops_personal_data_other_agencies_and_empty_text():
             "resolution_description": "The TLC reviewed the complaint about the driver.",
         },
         {"unique_key": "3", "agency": "HPD", "status": "Closed", "resolution_description": None},
+        {"unique_key": "4", "agency": "DOT", "status": "Closed", "resolution_description": "N/A"},
     ]
     keys = {r["unique_key"] for r in sample_records(rows, seed=1, agencies=("HPD", "DOT"))}
-    assert keys.isdisjoint({"1", "2", "3"})
+    assert keys.isdisjoint({"1", "2", "3", "4"})
 
 
 def test_sampled_text_is_cleaned_and_tagged():
@@ -203,3 +221,81 @@ def test_sampled_text_is_cleaned_and_tagged():
     (r,) = sample_records(rows, seed=1, agencies=("DOT",), per_agency=1)
     assert "â" not in r["resolution_description"]
     assert r["template_id"] == template_id(DOT_WEBSITE)
+
+
+# splitting
+
+
+SPLIT_AGENCIES = ("HPD", "DOT", "DEP", "DSNY")
+SMALL_SIZES = {"train": 80, "val": 16, "iid_test": 40, "heldout_test": 24}
+
+
+def make_records(n_per_agency=60, n_templates=10):
+    recs, key = [], 5000
+    for agency in SPLIT_AGENCIES:
+        for i in range(n_per_agency):
+            key += 1
+            recs.append(
+                {
+                    "unique_key": str(key),
+                    "agency": agency,
+                    "template_id": f"{agency}-t{i % n_templates}",
+                }
+            )
+    return recs
+
+
+def small_split(records, seed=3):
+    return split_tickets(records, seed=seed, sizes=SMALL_SIZES, unseen_tickets=12)
+
+
+def test_splits_have_the_right_sizes_and_never_share_a_ticket():
+    out = small_split(make_records())
+    sizes = {name: len(ks) for name, ks in out["splits"].items()}
+    assert sizes == SMALL_SIZES
+    all_keys = [k for ks in out["splits"].values() for k in ks] + out["reserve"]
+    assert len(all_keys) == len(set(all_keys)) == 240
+
+
+def test_unseen_templates_appear_only_in_the_iid_test():
+    recs = make_records()
+    out = small_split(recs)
+    template = {r["unique_key"]: r["template_id"] for r in recs}
+    unseen = set(out["unseen_templates"])
+    for name in ("train", "val", "heldout_test"):
+        assert not {template[k] for k in out["splits"][name]} & unseen
+    iid_unseen = [k for k in out["splits"]["iid_test"] if template[k] in unseen]
+    assert sorted(iid_unseen) == sorted(out["iid_unseen_template"])
+    assert len(iid_unseen) == 12
+
+
+def test_every_agency_keeps_seen_templates_and_loses_at_least_one():
+    recs = make_records()
+    out = small_split(recs)
+    unseen = set(out["unseen_templates"])
+    assert len(unseen) == 6  # 15% of 40 templates
+    for agency in SPLIT_AGENCIES:
+        own = {r["template_id"] for r in recs if r["agency"] == agency}
+        assert own & unseen and own - unseen
+
+
+def test_agencies_are_balanced_inside_each_split():
+    recs = make_records()
+    agency = {r["unique_key"]: r["agency"] for r in recs}
+    out = small_split(recs)
+    for name, ks in out["splits"].items():
+        counts = Counter(agency[k] for k in ks)
+        assert max(counts.values()) - min(counts.values()) <= 1, name
+
+
+def test_split_is_deterministic_and_seeded():
+    recs = make_records()
+    shuffled = recs[:]
+    random.Random(5).shuffle(shuffled)
+    assert small_split(recs) == small_split(shuffled)
+    assert small_split(recs)["splits"] != small_split(recs, seed=4)["splits"]
+
+
+def test_split_fails_loudly_when_records_run_out():
+    with pytest.raises(ValueError, match="not enough"):
+        small_split(make_records(n_per_agency=20))
