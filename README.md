@@ -6,7 +6,7 @@ A tool can return HTTP 200 and a plausible value that is still wrong. The record
 
 The main method is reinforcement learning with Dr. GRPO and LoRA. It has to beat a calibrated decision rule, a strong prompt, and a supervised reliability estimator that feeds the same decision rule. The score is utility per episode. Wrong assertions and coverage are reported next to it, together with the cost of checks. The test set uses held-out tickets plus one fault type that training never sees.
 
-Status: early work. The data snapshot, the fault injector, the reward, the environment and the output parsers are in place, with tests. No model has been trained yet.
+Status: early work. The data snapshot, the fault injector, the reward, the environment, the output parsers, the cheap baselines and a toy check of the training loss are in place, with tests. No model has been trained yet.
 
 ## Reward
 
@@ -27,6 +27,33 @@ python -m trustrl.faults --audit 40
 ```
 
 This rebuilds every split from the frozen snapshot. `data/episodes_summary.json` holds the expected counts and a SHA-256 hash per split file.
+
+## Baselines on validation
+
+300 validation episodes, utility per episode with the expected value for verify. The test sets have not been used.
+
+| Method | Utility | Wrong assertions | Coverage | Verify cost / episode |
+|---|---:|---:|---:|---:|
+| Always trust | −0.110 | 0.300 | 1.000 | 0 |
+| Always verify | 0.062 | 0 | 0.643 | 0.528 |
+| Always abstain | −0.150 | 0 | 0 | 0 |
+| Risk router + Bayes rule | 0.686 | 0.017 | 0.823 | 0.077 |
+| Strong prompt (token / think) | not run yet | | | |
+| Oracle (sees the hidden bit, not deployable) | 0.758 | 0 | 0.839 | 0.057 |
+
+```bash
+python -m trustrl.baselines
+```
+
+## Why Dr. GRPO
+
+`trustrl/toy_bandit.py` trains a three-action policy on a synthetic case with a known answer. The policy cannot tell apart episodes where the candidate is right 80% of the time and wrong 20% of the time (L = 4, c = 0.5, q = 0.75). Trusting has expected utility 0 and verifying 0.2125, so verify is the right call.
+
+Plain GRPO divides each group's advantages by the group's standard deviation. A group where trusting earned +1 and a group where trusting cost −4 then push with about the same force, so the policy follows the 80% and learns to trust. Dr. GRPO keeps the raw differences and learns to verify. The tests check both outcomes on several seeds.
+
+```bash
+python -m trustrl.toy_bandit
+```
 
 ## Run the tests
 
