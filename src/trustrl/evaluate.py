@@ -21,6 +21,7 @@ from pathlib import Path
 from trustrl.baselines import RiskRouter, evaluate
 from trustrl.env import cost_sweep, oracle_action, step
 from trustrl.faults import Episode, order_key
+from trustrl.gpu import require_gpu
 from trustrl.reward import ACTIONS
 
 TEST_SPLITS = ("iid_test", "heldout_test")
@@ -208,6 +209,8 @@ def main() -> None:
     )
     p.add_argument("--out", type=Path, default=Path("outputs/eval"))
     a = p.parse_args()
+    if a.method in LLM_METHODS:
+        require_gpu()
 
     built, seed = load_built(), data_seed()
     episodes = built[a.split][: a.limit or None]

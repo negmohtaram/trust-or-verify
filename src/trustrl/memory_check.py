@@ -22,6 +22,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from trustrl.faults import Episode, visible_view
+from trustrl.gpu import require_gpu
 
 SYSTEM = (
     "You answer questions about New York City 311 service requests. Answer with Yes or No only."
@@ -112,6 +113,7 @@ def main() -> None:
     a.add_argument("--model", default=None)
     a.add_argument("--out", type=Path, default=Path("outputs/eval"))
     args = a.parse_args()
+    require_gpu()
     if args.split != "val":
         raise SystemExit("the no-evidence check runs on validation only")
     episodes = stratified_sample(load_built()[args.split], args.n, data_seed())

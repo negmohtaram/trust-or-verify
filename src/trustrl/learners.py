@@ -26,6 +26,7 @@ import math
 from pathlib import Path
 
 from trustrl.faults import Episode, order_key, render_tool_response, visible_view
+from trustrl.gpu import require_gpu
 from trustrl.reward import ACTIONS, bayes_action
 
 ESTIMATOR_SYSTEM = (
@@ -300,6 +301,7 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=17)
     p.add_argument("--out", default="outputs/runs")
     a = p.parse_args()
+    require_gpu()
     cfg = RunConfig(arm="token", steps=a.steps, seed=a.seed, out=a.out)
     out = Path(a.out) / f"{a.method}-s{a.seed}"
     if a.method == "full_info":

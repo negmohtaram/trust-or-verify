@@ -22,6 +22,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from trustrl.faults import Episode, order_key, visible_view
+from trustrl.gpu import require_gpu
 from trustrl.parse import THINK_MAX_NEW_TOKENS, parse_think, parse_token, same_line_decision
 from trustrl.prompts import build_messages
 from trustrl.reward import (
@@ -510,6 +511,7 @@ def main() -> None:
         help="think arm from a backbone without warmstart.json (smoke tests only)",
     )
     a = p.parse_args()
+    require_gpu()
     if a.arm == "think" and not a.allow_no_warmstart:
         require_warmstart(a.model)
     cfg = RunConfig(
