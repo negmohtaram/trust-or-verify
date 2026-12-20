@@ -231,7 +231,7 @@ def grpo_config_kwargs(cfg: RunConfig, out_dir: str) -> dict:
         "logging_steps": 1,
         "save_strategy": "steps",
         "save_steps": cfg.save_every,
-        "save_total_limit": 3,
+        "save_total_limit": None,  # keep every checkpoint: selection happens on validation
         "report_to": "none",
         "remove_unused_columns": False,
         "log_completions": False,
@@ -291,6 +291,8 @@ def load_policy(cfg: RunConfig):
     for p in model.parameters():
         if p.requires_grad:
             p.data = p.data.float()
+    if torch.cuda.is_available():
+        model.to("cuda")
     return model, tok
 
 

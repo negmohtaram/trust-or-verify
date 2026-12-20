@@ -62,14 +62,26 @@ def run(
     return rows, evaluate(actions, episodes)
 
 
-def hf_model_fn(model_name: str = MODEL):
-    """Load the model once and return (model_fn, tokenizer). Imports torch lazily."""
+def load_model(model_name: str = MODEL, adapter: str | None = None):
+    """FP16 model on the GPU, with a trained LoRA adapter on top if one is given."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    tok = AutoTokenizer.from_pretrained(model_name)
+    tok = AutoTokenizer.from_pretrained(model_name, padding_side="left")
     model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch.float16)
+    if adapter:
+        from peft import PeftModel
+
+        model = PeftModel.from_pretrained(model, adapter)
     model.to("cuda").eval()
+    return model, tok
+
+
+def hf_model_fn(model_name: str = MODEL, adapter: str | None = None):
+    """Load the model once and return (model_fn, tokenizer). Imports torch lazily."""
+    import torch
+
+    model, tok = load_model(model_name, adapter)
 
     @torch.no_grad()
     def fn(messages, arm):

@@ -55,6 +55,21 @@ Plain GRPO divides each group's advantages by the group's standard deviation. A 
 python -m trustrl.toy_bandit
 ```
 
+## Training and evaluation (GPU)
+
+These run on one T4 in Colab with `pip install -e ".[gpu]"`. Every trained method uses the same prompt stream, LoRA settings and optimiser.
+
+```bash
+python -m trustrl.train --arm think --reward correct      # GRPO, Dr. GRPO loss
+python -m trustrl.train --arm think --reward shuffled     # information-free control
+python -m trustrl.learners full_info                      # exact expected reward, no sampling
+python -m trustrl.learners estimator                      # P(correct) + Bayes rule
+python -m trustrl.evaluate --method adapter --arm think --adapter RUN/final --split val
+python -m trustrl.report --split val
+```
+
+Evaluation is greedy, one output per episode, and every method goes through the same parser. Utility is recomputed from the episodes in `report.py`, never read from a results file. Intervals come from a paired bootstrap over tickets, since the two episodes of a ticket share one record. Test splits are refused for trained methods until `outputs/frozen.json` names the checkpoint chosen on validation.
+
 ## Run the tests
 
 ```bash

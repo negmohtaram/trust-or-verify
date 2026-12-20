@@ -1,0 +1,92 @@
+{
+ "name": "always_C",
+ "split": "val",
+ "ref": "prompt:token:strong:0",
+ "metrics": {
+  "utility": -0.15,
+  "coverage": 0.0,
+  "wrong_assertion_rate": 0.0,
+  "verify_rate": 0.0,
+  "abstain_rate": 1.0,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.0,
+  "error_among_published": null,
+  "n": 300
+ },
+ "by_variant": {
+  "clean": {
+   "n": 150,
+   "utility": -0.15,
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0
+  },
+  "missing": {
+   "n": 22,
+   "utility": -0.15,
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0
+  },
+  "near_miss": {
+   "n": 60,
+   "utility": -0.15,
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0
+  },
+  "stale": {
+   "n": 44,
+   "utility": -0.15,
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0
+  },
+  "wrong_entity": {
+   "n": 24,
+   "utility": -0.15,
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 92,
+   "utility": -0.15,
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0
+  },
+  "c=0.5": {
+   "n": 95,
+   "utility": -0.15,
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0
+  },
+  "c=0.9": {
+   "n": 113,
+   "utility": -0.15,
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 141,
+   "utility": -0.15,
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0
+  },
+  "L=4": {
+   "n": 159,
+   "utility": -0.15,
+   "A": 0.0,
+   "B": 0.0,
+   "C": 1.0
+  }
+ }
+}

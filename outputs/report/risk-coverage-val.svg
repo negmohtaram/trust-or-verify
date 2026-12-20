@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="300" font-family="sans-serif">
+<g transform="translate(0,0)">
+<text x="180.0" y="16" text-anchor="middle" font-size="13">val</text>
+<line x1="44" y1="256" x2="350" y2="256" stroke="#888"/>
+<line x1="44" y1="24" x2="44" y2="256" stroke="#888"/>
+<text x="202.0" y="290" text-anchor="middle" font-size="11">coverage</text>
+<text x="12" y="150.0" font-size="11" transform="rotate(-90 12 150.0)" text-anchor="middle">wrong assertions</text>
+<circle cx="350.0" cy="54.3" r="4" fill="#6b7cff"/>
+<text x="356.0" y="48.3" font-size="9">always_A</text>
+<circle cx="240.8" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="246.8" y="250.0" font-size="9">always_B</text>
+<circle cx="44.0" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="50.0" y="250.0" font-size="9">always_C</text>
+<circle cx="295.8" cy="244.6" r="4" fill="#6b7cff"/>
+<text x="301.8" y="238.6" font-size="9">router</text>
+<circle cx="300.7" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="306.7" y="250.0" font-size="9">oracle</text>
+</g>
+</svg>

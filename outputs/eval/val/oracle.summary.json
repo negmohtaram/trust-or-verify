@@ -1,0 +1,92 @@
+{
+ "name": "oracle",
+ "split": "val",
+ "ref": "prompt:token:strong:0",
+ "metrics": {
+  "utility": 0.758,
+  "coverage": 0.839,
+  "wrong_assertion_rate": 0.0,
+  "verify_rate": 0.17,
+  "abstain_rate": 0.13,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.057,
+  "error_among_published": 0.0,
+  "n": 300
+ },
+ "by_variant": {
+  "clean": {
+   "n": 150,
+   "utility": 1.0,
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0
+  },
+  "missing": {
+   "n": 22,
+   "utility": -0.0045,
+   "A": 0.0,
+   "B": 0.409,
+   "C": 0.591
+  },
+  "near_miss": {
+   "n": 60,
+   "utility": 1.0,
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0
+  },
+  "stale": {
+   "n": 44,
+   "utility": 0.2358,
+   "A": 0.0,
+   "B": 0.568,
+   "C": 0.432
+  },
+  "wrong_entity": {
+   "n": 24,
+   "utility": 0.2974,
+   "A": 0.0,
+   "B": 0.708,
+   "C": 0.292
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 92,
+   "utility": 0.8757,
+   "A": 0.663,
+   "B": 0.337,
+   "C": 0.0
+  },
+  "c=0.5": {
+   "n": 95,
+   "utility": 0.7295,
+   "A": 0.726,
+   "B": 0.105,
+   "C": 0.168
+  },
+  "c=0.9": {
+   "n": 113,
+   "utility": 0.6863,
+   "A": 0.708,
+   "B": 0.088,
+   "C": 0.204
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 141,
+   "utility": 0.7744,
+   "A": 0.723,
+   "B": 0.163,
+   "C": 0.113
+  },
+  "L=4": {
+   "n": 159,
+   "utility": 0.7436,
+   "A": 0.679,
+   "B": 0.176,
+   "C": 0.145
+  }
+ }
+}
