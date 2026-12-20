@@ -37,6 +37,20 @@ REWARD_SCALE = 8.0
 LORA_TARGETS = ("q_proj", "k_proj", "v_proj", "o_proj")
 
 
+def root_model(model: str) -> str:
+    """The pretrained model a backbone comes from: a warm-started backbone records it in
+    warmstart.json, anything else is its own root."""
+    ws = Path(model) / "warmstart.json"
+    return json.loads(ws.read_text())["base_model"] if ws.exists() else model
+
+
+def model_tag(model: str) -> str:
+    """'' for the default model, else '-<short name>' so runs at another size get their
+    own names (H2 compares arms at one model size)."""
+    root = root_model(model)
+    return "" if root == MODEL else "-" + root.rstrip("/").split("/")[-1].lower()
+
+
 @dataclass
 class RunConfig:
     arm: str = "token"  # token | think
@@ -60,7 +74,7 @@ class RunConfig:
 
     @property
     def name(self) -> str:
-        return f"grpo-{self.arm}-{self.reward}-s{self.seed}"
+        return f"grpo-{self.arm}-{self.reward}{model_tag(self.model)}-s{self.seed}"
 
     @property
     def max_new_tokens(self) -> int:

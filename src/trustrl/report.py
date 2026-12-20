@@ -18,6 +18,12 @@ from pathlib import Path
 from trustrl.env import oracle_action, step
 from trustrl.evaluate import full_metrics
 from trustrl.faults import Episode, order_key, visible_view
+from trustrl.hypotheses import (
+    breakdowns_md,
+    contrasts_md,
+    hypothesis_contrasts,
+    sweep_effects,
+)
 from trustrl.prompts import user_message
 
 EVAL = Path("outputs/eval")
@@ -151,17 +157,37 @@ def table(split_rows: dict[str, dict], episodes: dict[str, list[Episode]], draws
     return md, stats
 
 
-def contrasts(rows: dict[str, dict], episodes: list[Episode], draws: int = DRAWS) -> list[dict]:
-    """Paired differences for every GRPO correct-reward run against every deployable
-    comparison (prompts, router, estimator, full-information, the shuffled control)."""
-    targets = [n for n in rows if n.startswith("grpo-") and "-correct" in n]
-    refs = [n for n in rows if not n.startswith(("always_", "oracle")) and n not in targets]
-    out = []
-    for t in targets:
-        ut = utilities(rows[t], episodes)
-        for r in refs:
-            res = paired_bootstrap(ut, utilities(rows[r], episodes), episodes, draws)
-            out.append({"method": t, "minus": r, **res})
+def load_summaries(split: str, root: Path = EVAL) -> dict[str, dict]:
+    out = {}
+    for f in sorted((root / split).glob("*.summary.json")):
+        out[f.name.removesuffix(".summary.json")] = json.loads(f.read_text())
+    return out
+
+
+def frozen_result_names(path: Path = Path("outputs/frozen.json")) -> set[str]:
+    """Result names of the frozen checkpoints (adapter paths -> evaluate.result_name)."""
+    from trustrl.evaluate import result_name
+
+    if not path.exists():
+        return set()
+    refs = json.loads(path.read_text()).values()
+    return {result_name("adapter", "", "", 0, r, False) for r in refs if "/" in str(r)}
+
+
+def sweep_report(splits, built, draws: int = DRAWS, root: Path = EVAL) -> dict:
+    """H5 from every *-sweep.jsonl: paired within-episode cost effects with intervals."""
+    from trustrl.data import data_seed
+    from trustrl.evaluate import sweep_set
+
+    out = {}
+    for s in splits:
+        for f in sorted((root / s).glob("*-sweep.jsonl")):
+            rows = [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
+            arm = "think" if "think" in f.stem else "token"
+            eps = sweep_set(built[s], arm, data_seed())
+            acts = {r["episode_id"]: r["action"] for r in rows}
+            eps = [e for e in eps if e.episode_id in acts]
+            out[f.stem] = sweep_effects(acts, eps, draws)
     return out
 
 
@@ -282,14 +308,24 @@ def main() -> None:
 
     splits = [a.split] if a.split else ["iid_test", "heldout_test"]
     split_rows = {s: load_rows(s) for s in splits if (EVAL / s).exists()}
+    if not split_rows:
+        raise SystemExit(f"no results under {EVAL} for {splits}")
     md, stats = table(split_rows, {s: built[s] for s in split_rows}, a.draws)
     tag = a.split or "test"
     (a.out / f"table-{tag}.md").write_text(md + "\n")
     (a.out / f"stats-{tag}.json").write_text(json.dumps(stats, indent=1) + "\n")
     (a.out / f"risk-coverage-{tag}.svg").write_text(risk_coverage_svg(stats, list(split_rows)))
-    first = next(iter(split_rows))
-    pairs = contrasts(split_rows[first], built[first], a.draws)
+    chosen = frozen_result_names()
+    pairs, bd = [], []
+    for s, rows in split_rows.items():
+        pairs += hypothesis_contrasts(s, rows, built[s], load_summaries(s), chosen, a.draws)
+        bd.append(breakdowns_md(rows, built[s], s))
     (a.out / f"contrasts-{tag}.json").write_text(json.dumps(pairs, indent=1) + "\n")
+    (a.out / f"hypotheses-{tag}.md").write_text(contrasts_md(pairs))
+    (a.out / f"breakdowns-{tag}.md").write_text("\n".join(bd))
+    sweeps = sweep_report(splits, built, a.draws)
+    if sweeps:
+        (a.out / f"sweep-{tag}.json").write_text(json.dumps(sweeps, indent=1) + "\n")
     if "heldout_test" in split_rows:
         md_a, key = blind_audit(split_rows["heldout_test"], built["heldout_test"])
         (a.out / "audit-heldout-50.md").write_text(md_a)

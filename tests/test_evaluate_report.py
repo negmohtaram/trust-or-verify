@@ -20,7 +20,6 @@ from trustrl.faults import build_all
 from trustrl.report import (
     blind_audit,
     bootstrap_mean,
-    contrasts,
     paired_bootstrap,
     risk_coverage_svg,
     table,
@@ -142,12 +141,6 @@ def test_paired_bootstrap(built):
     assert same["diff"] == 0 and same["ci"] == [0, 0] and not same["excludes_0"]
     better = paired_bootstrap(u, utilities(rows["always_B"], val), val, draws=500)
     assert better["diff"] > 0 and better["excludes_0"]
-    assert contrasts(rows, val, draws=200) == []  # constants and the oracle are not contrasts
-    rows["prompt-token-strong"] = rows["always_B"]
-    pairs = contrasts(rows, val, draws=200)
-    assert [(p["method"], p["minus"]) for p in pairs] == [
-        ("grpo-token-correct", "prompt-token-strong")
-    ]
 
 
 def test_table_and_plot(built):
