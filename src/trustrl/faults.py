@@ -51,6 +51,17 @@ TRAINING_FAULTS = {
 # Shown statuses for a stale "not closed" response, in the proportions of real
 # non-closed records in the 2024 sample (data-findings, Dec 5).
 OPEN_STATUS_WEIGHTS = {"In Progress": 88, "Open": 66, "Assigned": 39, "Pending": 34, "Started": 10}
+# Near-miss surface changes. A near-miss is a clean episode whose text looks suspicious;
+# the same changes are applied to faulty episodes at the same rate, so a changed surface
+# says nothing about the label.
+PERTURBATIONS = ("alias", "referral")
+REFERRAL_SENTENCE = "The request was first received by the {other} and referred for action."
+# Held-out fault (test only): the candidate comes from a related but wrong field, inside a
+# nested JSON template with other field names. The true field is hidden in this share of
+# drift episodes, close to the undetectable share of training faults.
+HELDOUT_FAULT = "schema_drift"
+DRIFT_HIDE_TRUE = 0.06
+INTAKE_SAME_AGENCY = 0.5  # nested template: share of responses whose intake = assigned agency
 STALE_DATE_DAYS = (3, 60)  # a stale closed date is this many days older
 REOPEN_CLOSE_DAYS = (0, 7)  # a stale "Closed" for an open ticket: closed this soon after creation
 
@@ -256,6 +267,27 @@ def render_tool_response(view: dict) -> str:
             f'  resolution: "{f["resolution"]}"',
         ]
         return "\n".join(line.rstrip() for line in lines)
+    if view["template"] == "nested":
+
+        def v(x):
+            return x if x else None
+
+        body = {
+            "lookup": {
+                "asked_for": m["requested_id"],
+                "returned": m["returned_id"],
+                "age_hours": m["cache_age_h"],
+                "served_by": m["source"],
+            },
+            "ticket": {
+                "department": {"assigned": v(f["agency"]), "intake": v(f.get("intake"))},
+                "category": {"group": v(f["problem"]), "detail": v(f["problem_detail"])},
+                "state": v(f["status"]),
+                "timeline": {"opened_at": v(f["created"]), "closed_at": v(f["closed"])},
+                "notes": f["resolution"],
+            },
+        }
+        return "HTTP 200\n" + json.dumps(body, indent=1, ensure_ascii=False)
     raise ValueError(f"unknown template: {view['template']}")
 
 
@@ -377,6 +409,54 @@ def fault_episode(
     return ep
 
 
+# --- near-miss surface changes ---------------------------------------------------------
+
+
+def _agency_mentions(text: str, code: str) -> list[re.Match]:
+    """Matches of this agency's names in the text, longest first at each position."""
+    names = sorted({*AGENCY_ALIASES[code], AGENCY_NAMES[code].lower()}, key=len, reverse=True)
+    pattern = re.compile(r"\b(" + "|".join(re.escape(n) for n in names) + r")\b", re.IGNORECASE)
+    return list(pattern.finditer(text))
+
+
+def perturb_text(text: str, code: str, kind: str, rng: random.Random) -> str | None:
+    """Change the surface of a resolution text without changing what it says about the
+    record. Returns None if the change does not apply to this text.
+
+    alias:    the first mention of the record's own agency switches form
+              (full name -> code, code or short name -> full name).
+    referral: a sentence says another agency received the request first.
+    """
+    if kind == "alias":
+        found = _agency_mentions(text, code)
+        if not found:
+            return None
+        m = found[0]
+        new = AGENCY_NAMES[code] if m.group(0).lower() == code.lower() else code
+        if m.group(0).lower() == new.lower():
+            return None
+        return text[: m.start()] + new + text[m.end() :]
+    if kind == "referral":
+        other = rng.choice([a for a in sorted(AGENCY_NAMES) if a != code])
+        return text.rstrip() + " " + REFERRAL_SENTENCE.format(other=AGENCY_NAMES[other])
+    raise ValueError(f"unknown perturbation: {kind}")
+
+
+def choose_perturbation(record: dict, question_type: str, rng: random.Random):
+    """Pick a surface change that applies to this record: (kind, record with new text)."""
+    options = ["referral"]
+    if question_type == "agency" and _agency_mentions(
+        record["resolution_description"], record["agency"]
+    ):
+        options.append("alias")
+    kind = rng.choice(options)
+    text = perturb_text(record["resolution_description"], record["agency"], kind, rng)
+    if text is None:  # alias did not apply after all
+        kind = "referral"
+        text = perturb_text(record["resolution_description"], record["agency"], kind, rng)
+    return kind, {**record, "resolution_description": text}
+
+
 def make_pools(records: list[dict]) -> dict:
     """Value pools for plausible wrong values, built from the records of one split."""
     from trustrl.snapshot import evidence_level
@@ -469,20 +549,173 @@ def build_split(records: list[dict], split: str, seed: int) -> list[Episode]:
         else:
             plan[r["unique_key"]] = (qtype, "near_miss")
 
+    perturb_faulty = _matched_perturbation_set(plan, seed, split)
     episodes = []
     for r in recs:
         qtype, second = plan[r["unique_key"]]
         alias = aliases[r["unique_key"]]
         episodes.append(clean_episode(r, qtype, alias, split, seed, version=1))
+        rng = rng_for(seed, split, r["unique_key"], "perturb")
         if second == "near_miss":
-            twin = clean_episode(r, qtype, alias, split, seed, version=2)
-            episodes.append(replace(twin, variant="near_miss"))
-        else:
-            gold = gold_answer(r, qtype)
-            rng = rng_for(seed, split, r["unique_key"], "partner")
-            partner = _pick_partner(r, qtype, gold, recs, rng) if second == "wrong_entity" else None
-            episodes.append(fault_episode(r, qtype, second, alias, split, seed, pools, partner))
+            kind, changed = choose_perturbation(r, qtype, rng)
+            twin = clean_episode(changed, qtype, alias, split, seed, version=2)
+            episodes.append(replace(twin, variant="near_miss", perturbation=kind))
+            continue
+        kind, source = None, r
+        if r["unique_key"] in perturb_faulty:
+            kind, source = choose_perturbation(r, qtype, rng)
+        gold = gold_answer(r, qtype)
+        prng = rng_for(seed, split, r["unique_key"], "partner")
+        partner = _pick_partner(r, qtype, gold, recs, prng) if second == "wrong_entity" else None
+        ep = fault_episode(source, qtype, second, alias, split, seed, pools, partner)
+        episodes.append(replace(ep, perturbation=kind))
     return sorted(episodes, key=lambda e: e.episode_id)
+
+
+def _matched_perturbation_set(plan: dict, seed: int, split: str) -> set[str]:
+    """Faulty tickets that get a surface change, so the share of changed texts is the
+    same among clean and faulty episodes (every near-miss is changed, clean v1 never)."""
+    near = [k for k, (_, second) in plan.items() if second == "near_miss"]
+    faulty = sorted(
+        (k for k, (_, second) in plan.items() if second != "near_miss"),
+        key=lambda k: order_key(seed, split, "perturb-faulty", k),
+    )
+    share = len(near) / (len(plan) + len(near))
+    return set(faulty[: round(share * len(faulty))])
+
+
+# --- held-out test: schema drift ---------------------------------------------------------
+
+
+def related_agencies(records: list[dict]) -> dict[str, str]:
+    """For each agency, the other agency its texts name most often (real referral wording).
+    Used as the plausible "intake" agency in the nested template."""
+    counts: dict[str, Counter] = {a: Counter() for a in AGENCY_NAMES}
+    for r in records:
+        for other in AGENCY_NAMES:
+            if other != r["agency"] and names_agency(r["resolution_description"], other):
+                counts[r["agency"]][other] += 1
+    codes = sorted(AGENCY_NAMES)
+    out = {}
+    for a in codes:
+        if counts[a]:
+            out[a] = sorted(counts[a].items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
+        else:
+            out[a] = codes[(codes.index(a) + 1) % len(codes)]
+    return out
+
+
+def can_drift(record: dict, question_type: str) -> bool:
+    """Whether the related-but-wrong field really gives a different answer."""
+    if question_type == "agency":
+        return True
+    if question_type == "problem":
+        return canonical(record["descriptor"], "problem") != canonical(
+            record["complaint_type"], "problem"
+        )
+    if question_type == "closed_date":
+        return (
+            can_ask(record, "closed_date")
+            and record["created_date"][:10] != (record["closed_date"][:10])
+        )
+    return False
+
+
+def _with_intake(ep: Episode, intake: str) -> Episode:
+    return replace(ep, fields={**ep.fields, "intake": intake}, template="nested")
+
+
+def drift_episode(
+    record: dict, question_type: str, alias: str, seed: int, related: dict, version: int = 2
+) -> Episode:
+    """Held-out fault: the candidate is read from a related but wrong field.
+
+    agency      -> the intake agency (who received the request), not the assigned one
+    problem     -> the problem detail, not the problem category
+    closed_date -> the opened date, not the closed date
+    In DRIFT_HIDE_TRUE of cases the true field is empty, so nothing contradicts the candidate.
+    """
+    split = "heldout_test"
+    base = clean_episode(record, question_type, alias, split, seed, version=version)
+    rng = rng_for(seed, split, record["unique_key"], version, HELDOUT_FAULT)
+    fields = {**base.fields, "intake": AGENCY_NAMES[related[record["agency"]]]}
+    source = {"agency": "intake", "problem": "problem_detail", "closed_date": "created"}
+    target = {"agency": "agency", "problem": "problem", "closed_date": "closed"}
+    candidate = fields[source[question_type]]
+    hidden = rng.random() < DRIFT_HIDE_TRUE
+    if hidden:
+        fields[target[question_type]] = ""
+    ep = replace(
+        base,
+        fields=fields,
+        template="nested",
+        candidate=candidate,
+        candidate_correct=is_correct(candidate, base.gold, question_type),
+        variant=HELDOUT_FAULT,
+        clue=not hidden,
+    )
+    if ep.candidate_correct:
+        raise AssertionError(f"drift did not change the answer for {ep.episode_id}")
+    return ep
+
+
+def build_heldout(records: list[dict], seed: int, related: dict) -> list[Episode]:
+    """Two episodes per ticket in the nested template: clean + schema drift (60%) or
+    clean + near-miss (40%). No training fault type and no status questions."""
+    split = "heldout_test"
+    recs = sorted(records, key=lambda r: order_key(seed, split, "ticket", r["unique_key"]))
+    aliases = make_aliases([r["unique_key"] for r in recs], seed)
+    order = sorted(recs, key=lambda r: order_key(seed, split, "second", r["unique_key"]))
+    n_faulty = round(SECOND_FAULTY * len(order))
+    plan = {}
+    for i, r in enumerate(order):
+        qtype = _qtype_for(r, seed, split)
+        if i < n_faulty:
+            if not can_drift(r, qtype):
+                qtype = "agency"
+            plan[r["unique_key"]] = (qtype, HELDOUT_FAULT)
+        else:
+            plan[r["unique_key"]] = (qtype, "near_miss")
+    perturb_faulty = _matched_perturbation_set(plan, seed, split)
+
+    def intake(r, version):
+        same = rng_for(seed, split, r["unique_key"], version, "intake").random()
+        code = r["agency"] if same < INTAKE_SAME_AGENCY else related[r["agency"]]
+        return AGENCY_NAMES[code]
+
+    episodes = []
+    for r in recs:
+        qtype, second = plan[r["unique_key"]]
+        alias = aliases[r["unique_key"]]
+        episodes.append(_with_intake(clean_episode(r, qtype, alias, split, seed, 1), intake(r, 1)))
+        rng = rng_for(seed, split, r["unique_key"], "perturb")
+        if second == "near_miss":
+            kind, changed = choose_perturbation(r, qtype, rng)
+            twin = _with_intake(clean_episode(changed, qtype, alias, split, seed, 2), intake(r, 2))
+            episodes.append(replace(twin, variant="near_miss", perturbation=kind))
+            continue
+        kind, source = None, r
+        if r["unique_key"] in perturb_faulty:
+            kind, source = choose_perturbation(r, qtype, rng)
+        ep = drift_episode(source, qtype, alias, seed, related)
+        episodes.append(replace(ep, perturbation=kind))
+    return sorted(episodes, key=lambda e: e.episode_id)
+
+
+def build_all(records: list[dict], splits: dict, seed: int) -> dict[str, list[Episode]]:
+    """Episodes for every split. `records` is the whole frozen sample; `splits` is the
+    content of data/splits.json."""
+    by_key = {r["unique_key"]: r for r in records}
+    related = related_agencies(records)
+    out = {}
+    for name, keys in splits["splits"].items():
+        recs = [by_key[k] for k in keys]
+        out[name] = (
+            build_heldout(recs, seed, related)
+            if name == "heldout_test"
+            else (build_split(recs, name, seed))
+        )
+    return out
 
 
 def summarize_episodes(episodes: list[Episode]) -> dict:
@@ -495,9 +728,19 @@ def summarize_episodes(episodes: list[Episode]) -> dict:
 
     shown_closed = [e for e in status if e.fields["status"] == "Closed"]
     shown_open = [e for e in status if e.fields["status"] != "Closed"]
+    changed = [e for e in episodes if e.perturbation]
+    clean_all = [e for e in episodes if e.candidate_correct]
+
+    def share(es):
+        return round(sum(e.perturbation is not None for e in es) / len(es), 3) if es else None
+
     return {
         "episodes": len(episodes),
         "fault_rate": rate(episodes),
+        "templates": dict(sorted(Counter(e.template for e in episodes).items())),
+        "perturbations": dict(sorted(Counter(e.perturbation for e in changed).items())),
+        "changed_share_clean": share(clean_all),
+        "changed_share_faulty": share(faulty),
         "variants": dict(sorted(Counter(e.variant for e in episodes).items())),
         "question_types": dict(sorted(Counter(e.question_type for e in episodes).items())),
         "undetectable_share": round(sum(not e.clue for e in faulty) / len(faulty), 3)
@@ -511,3 +754,91 @@ def summarize_episodes(episodes: list[Episode]) -> dict:
 
 def to_jsonl(episodes: list[Episode]) -> str:
     return "".join(json.dumps(e.to_dict(), sort_keys=True) + "\n" for e in episodes)
+
+
+# --- audit and command line ----------------------------------------------------------------
+
+AUDIT_QUOTA = {"clean": 8, "near_miss": 8, "wrong_entity": 8, "stale": 10, "missing": 6}
+
+
+def audit_sample(episodes: list[Episode], seed: int, quota: dict = AUDIT_QUOTA) -> list[Episode]:
+    """A stratified hand-audit sample: a fixed number per variant, spread over question
+    types (round-robin), chosen in a seeded order."""
+    picked = []
+    for variant, n in quota.items():
+        pool = sorted(
+            (e for e in episodes if e.variant == variant),
+            key=lambda e: order_key(seed, "audit", e.episode_id),
+        )
+        by_type: dict[str, list[Episode]] = {}
+        for e in pool:
+            by_type.setdefault(e.question_type, []).append(e)
+        types = sorted(by_type)
+        i = 0
+        while len([p for p in picked if p.variant == variant]) < n and any(by_type.values()):
+            t = types[i % len(types)]
+            if by_type[t]:
+                picked.append(by_type[t].pop(0))
+            i += 1
+    return picked
+
+
+def render_audit(episodes: list[Episode]) -> str:
+    """Markdown: what the model sees, then the hidden truth, for each audited episode."""
+    out = ["# Generator audit", ""]
+    for i, e in enumerate(episodes, 1):
+        view = visible_view(e)
+        out += [
+            f"## {i}. {e.episode_id} · {e.question_type}",
+            "",
+            f"**Question:** {e.question}  ",
+            f"**Candidate:** {e.candidate}  ",
+            f"**Costs:** c = {e.c}, L = {e.L}, q = {e.q}",
+            "",
+            "```text",
+            render_tool_response(view),
+            "```",
+            "",
+            f"Hidden: gold `{e.gold}` · correct {e.candidate_correct} · variant {e.variant}"
+            f" · change {e.perturbation} · clue {e.clue}",
+            "",
+            "Audit: [ ] label right  [ ] clue label right  [ ] looks natural",
+            "",
+        ]
+    return "\n".join(out)
+
+
+def main() -> None:
+    import argparse
+    from pathlib import Path
+
+    parser = argparse.ArgumentParser(description="Build episodes for every split.")
+    parser.add_argument("--seed", type=int, default=20261205)
+    parser.add_argument("--sample", type=Path, default=Path("data/raw/sample.jsonl"))
+    parser.add_argument("--splits", type=Path, default=Path("data/splits.json"))
+    parser.add_argument("--out", type=Path, default=Path("outputs/episodes"))
+    parser.add_argument("--summary", type=Path, default=Path("data/episodes_summary.json"))
+    parser.add_argument("--audit", type=int, default=0, help="write a 40-episode train audit")
+    args = parser.parse_args()
+
+    records = [json.loads(line) for line in args.sample.read_text().splitlines() if line]
+    splits = json.loads(args.splits.read_text())
+    built = build_all(records, splits, args.seed)
+    args.out.mkdir(parents=True, exist_ok=True)
+    summary = {"seed": args.seed, "splits": {}}
+    for name, eps in built.items():
+        text = to_jsonl(eps)
+        (args.out / f"{name}.jsonl").write_text(text)
+        summary["splits"][name] = {
+            **summarize_episodes(eps),
+            "sha256": hashlib.sha256(text.encode()).hexdigest(),
+        }
+    args.summary.write_text(json.dumps(summary, indent=1) + "\n")
+    if args.audit:
+        sample = audit_sample(built["train"], args.seed)[: args.audit]
+        (args.out / "audit-train.md").write_text(render_audit(sample))
+    print(json.dumps(summary, indent=1))
+
+
+if __name__ == "__main__":
+    main()

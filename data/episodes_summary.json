@@ -1,0 +1,138 @@
+{
+ "seed": 20261205,
+ "splits": {
+  "train": {
+   "episodes": 1600,
+   "fault_rate": 0.3,
+   "templates": {
+    "kv": 1600
+   },
+   "perturbations": {
+    "alias": 108,
+    "referral": 349
+   },
+   "changed_share_clean": 0.286,
+   "changed_share_faulty": 0.285,
+   "variants": {
+    "clean": 800,
+    "missing": 123,
+    "near_miss": 320,
+    "stale": 234,
+    "wrong_entity": 123
+   },
+   "question_types": {
+    "agency": 792,
+    "closed_date": 322,
+    "problem": 422,
+    "status": 64
+   },
+   "undetectable_share": 0.075,
+   "status_fault_rate_shown_closed": 0.303,
+   "status_fault_rate_shown_open": 0.29,
+   "status_episodes": [
+    33,
+    31
+   ],
+   "sha256": "45667f8a245d371cc3153b8b8bedcb6c91c8b94e548ec28827a0905a246a396c"
+  },
+  "val": {
+   "episodes": 300,
+   "fault_rate": 0.3,
+   "templates": {
+    "kv": 300
+   },
+   "perturbations": {
+    "alias": 18,
+    "referral": 68
+   },
+   "changed_share_clean": 0.286,
+   "changed_share_faulty": 0.289,
+   "variants": {
+    "clean": 150,
+    "missing": 22,
+    "near_miss": 60,
+    "stale": 44,
+    "wrong_entity": 24
+   },
+   "question_types": {
+    "agency": 122,
+    "closed_date": 60,
+    "problem": 98,
+    "status": 20
+   },
+   "undetectable_share": 0.089,
+   "status_fault_rate_shown_closed": 0.3,
+   "status_fault_rate_shown_open": 0.3,
+   "status_episodes": [
+    10,
+    10
+   ],
+   "sha256": "82e136ebd8a7c5cbb05ccad46390ef2caf96fed6e8f8b22787e628ae03ba81ad"
+  },
+  "iid_test": {
+   "episodes": 800,
+   "fault_rate": 0.3,
+   "templates": {
+    "kv": 800
+   },
+   "perturbations": {
+    "alias": 49,
+    "referral": 180
+   },
+   "changed_share_clean": 0.286,
+   "changed_share_faulty": 0.287,
+   "variants": {
+    "clean": 400,
+    "missing": 60,
+    "near_miss": 160,
+    "stale": 118,
+    "wrong_entity": 62
+   },
+   "question_types": {
+    "agency": 388,
+    "closed_date": 152,
+    "problem": 226,
+    "status": 34
+   },
+   "undetectable_share": 0.104,
+   "status_fault_rate_shown_closed": 0.278,
+   "status_fault_rate_shown_open": 0.312,
+   "status_episodes": [
+    18,
+    16
+   ],
+   "sha256": "6f0683f9f5a578f3f174ced24f690ae559ac63a4de4b1d81c96aeb123862a9b7"
+  },
+  "heldout_test": {
+   "episodes": 600,
+   "fault_rate": 0.3,
+   "templates": {
+    "nested": 600
+   },
+   "perturbations": {
+    "alias": 34,
+    "referral": 137
+   },
+   "changed_share_clean": 0.286,
+   "changed_share_faulty": 0.283,
+   "variants": {
+    "clean": 300,
+    "near_miss": 120,
+    "schema_drift": 180
+   },
+   "question_types": {
+    "agency": 284,
+    "closed_date": 136,
+    "problem": 180
+   },
+   "undetectable_share": 0.061,
+   "status_fault_rate_shown_closed": null,
+   "status_fault_rate_shown_open": null,
+   "status_episodes": [
+    0,
+    0
+   ],
+   "sha256": "e06356f1b4b33902800a8e116dc8c0354440170b3cc3b6f48af72d2087d16a50"
+  }
+ }
+}

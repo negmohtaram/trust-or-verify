@@ -5,14 +5,21 @@ from pathlib import Path
 import pytest
 
 from trustrl.faults import (
+    AUDIT_QUOTA,
     COSTS_C,
     COSTS_L,
     COSTS_Q,
+    HELDOUT_FAULT,
     HIDDEN_KEYS,
+    audit_sample,
+    build_all,
     build_split,
     clean_episode,
     make_aliases,
     make_pools,
+    perturb_text,
+    related_agencies,
+    render_audit,
     render_tool_response,
     status_plan,
     summarize_episodes,
@@ -179,7 +186,10 @@ def test_wrong_entity_takes_fields_from_another_ticket_and_keeps_the_text(train_
     for e in train_eps:
         if e.variant == "wrong_entity":
             own = recs[e.ticket]
-            assert e.fields["resolution"] == own["resolution_description"]
+            if e.perturbation is None:
+                assert e.fields["resolution"] == own["resolution_description"]
+            else:
+                assert e.fields["resolution"] != own["resolution_description"]
             assert e.fields["problem_detail"] != own["descriptor"] or (
                 e.fields["agency"] != AGENCY_NAMES[own["agency"]]
             )
@@ -244,3 +254,102 @@ def test_real_train_split_matches_the_design():
     assert s["episodes"] == 1600 and s["fault_rate"] == pytest.approx(0.3, abs=0.01)
     assert abs(s["status_fault_rate_shown_closed"] - s["status_fault_rate_shown_open"]) < 0.05
     assert 0.02 <= s["undetectable_share"] <= 0.15
+
+
+# --- near-miss, held-out drift, audit (G3) ------------------------------------------------
+
+
+def test_every_near_miss_changes_the_surface_and_stays_correct(train_eps):
+    near = [e for e in train_eps if e.variant == "near_miss"]
+    assert near and all(e.perturbation in ("alias", "referral") for e in near)
+    assert all(e.candidate_correct for e in near)
+
+
+def test_changed_text_is_equally_common_in_clean_and_faulty(train_eps):
+    s = summarize_episodes(train_eps)
+    assert abs(s["changed_share_clean"] - s["changed_share_faulty"]) < 0.03
+
+
+def test_alias_switches_form_and_keeps_the_agency():
+    import random
+
+    rng = random.Random(0)
+    text = "The Department of Transportation repaired the pothole."
+    assert perturb_text(text, "DOT", "alias", rng) == "The DOT repaired the pothole."
+    assert perturb_text("NYPD responded.", "NYPD", "alias", rng) == (
+        "New York City Police Department responded."
+    )
+    assert perturb_text("The condition was fixed.", "DOT", "alias", rng) is None
+
+
+def test_referral_names_another_agency():
+    import random
+
+    out = perturb_text("Fixed.", "DOT", "referral", random.Random(1))
+    assert out.startswith("Fixed. The request was first received by the ")
+    assert "Department of Transportation" not in out
+
+
+@pytest.fixture(scope="module")
+def all_eps():
+    recs = synthetic_records()
+    keys = [r["unique_key"] for r in recs]
+    splits = {"splits": {"train": keys[:200], "val": keys[200:260], "heldout_test": keys[260:]}}
+    return build_all(recs, splits, SEED)
+
+
+def test_heldout_fault_and_template_never_enter_training_splits(all_eps):
+    for name in ("train", "val"):
+        assert {e.template for e in all_eps[name]} == {"kv"}
+        assert HELDOUT_FAULT not in {e.variant for e in all_eps[name]}
+    held = all_eps["heldout_test"]
+    assert {e.template for e in held} == {"nested"}
+    assert {e.variant for e in held} == {"clean", "near_miss", HELDOUT_FAULT}
+
+
+def test_no_ticket_in_two_splits(all_eps):
+    seen = {}
+    for name, eps in all_eps.items():
+        for e in eps:
+            assert seen.setdefault(e.ticket, name) == name
+
+
+def test_drift_reads_a_related_field(all_eps):
+    drift = [e for e in all_eps["heldout_test"] if e.variant == HELDOUT_FAULT]
+    assert drift
+    source = {"agency": "intake", "problem": "problem_detail", "closed_date": "created"}
+    for e in drift:
+        assert not e.candidate_correct
+        assert e.candidate == e.fields[source[e.question_type]]
+
+
+def test_drift_undetectable_share_is_close_to_training(all_eps):
+    train = summarize_episodes(all_eps["train"])["undetectable_share"]
+    held = summarize_episodes(all_eps["heldout_test"])["undetectable_share"]
+    assert abs(train - held) < 0.08
+
+
+def test_nested_rendering_is_json_and_hides_nothing_hidden(all_eps):
+    for e in all_eps["heldout_test"][:50]:
+        text = render_tool_response(visible_view(e))
+        head, body = text.split("\n", 1)
+        assert head == "HTTP 200"
+        data = json.loads(body)
+        assert set(data) == {"lookup", "ticket"}
+        for word in ("gold", "drift", "fault", "variant", "near_miss"):
+            assert word not in text.lower()
+
+
+def test_related_agency_is_another_agency():
+    rel = related_agencies(synthetic_records())
+    assert set(rel) == set(AGENCY_NAMES)
+    assert all(a != b for a, b in rel.items())
+
+
+def test_audit_sample_follows_the_quota(train_eps):
+    sample = audit_sample(train_eps, SEED)
+    assert len(sample) == 40
+    counts = Counter(e.variant for e in sample)
+    assert counts == Counter(AUDIT_QUOTA)
+    assert len({e.question_type for e in sample}) >= 3
+    assert "Audit: [ ] label right" in render_audit(sample[:2])
