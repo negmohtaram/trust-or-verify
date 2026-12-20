@@ -96,7 +96,7 @@ def smoke_advice(result: dict) -> list[str]:
     if not c["signal"]["pass"]:
         out.append("No-signal rule: raise sampling diversity once (e.g. temperature 1.2).")
     if not c["fp16"]["pass"]:
-        out.append("FP16 overflow: stop, do not train; send Claude run.json.")
+        out.append("FP16 overflow: stop, do not train; see DESIGN §6 for the fallback order.")
     if not c["config"]["pass"]:
         out.append("A GRPO setting was dropped: check it is harmless before the real runs.")
     if result["arm"] == "think" and not c["budget"]["pass"]:
