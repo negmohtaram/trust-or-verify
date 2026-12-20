@@ -291,6 +291,8 @@ def load_policy(cfg: RunConfig):
     for p in model.parameters():
         if p.requires_grad:
             p.data = p.data.float()
+    if torch.cuda.is_available():
+        model.to("cuda")
     return model, tok
 
 
