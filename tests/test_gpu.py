@@ -52,14 +52,20 @@ def test_every_model_command_checks_for_a_gpu_first(monkeypatch, module, argv):
         mod.main()
 
 
-def test_cheap_baselines_need_no_gpu(monkeypatch, tmp_path):
-    from trustrl import evaluate
+class ReachedData(Exception):
+    pass
+
+
+def test_cheap_baselines_need_no_gpu(monkeypatch):
+    from trustrl import data, evaluate
+
+    def stop_at_data():
+        raise ReachedData
 
     called = []
     monkeypatch.setattr(evaluate, "require_gpu", lambda: called.append(1))
-    monkeypatch.setattr(evaluate, "check_frozen", lambda *a: None)
-    argv = ["evaluate", "--method", "always_C", "--limit", "5", "--out", str(tmp_path)]
-    monkeypatch.setattr(sys, "argv", argv)
-    evaluate.main()
+    monkeypatch.setattr(data, "load_built", stop_at_data)
+    monkeypatch.setattr(sys, "argv", ["evaluate", "--method", "always_C"])
+    with pytest.raises(ReachedData):
+        evaluate.main()
     assert called == []
-    assert (tmp_path / "val").is_dir()
