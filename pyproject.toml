@@ -13,7 +13,7 @@ dependencies = ["certifi>=2024.2.2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
-gpu = ["torch", "transformers", "accelerate"]
+gpu = ["torch", "transformers", "accelerate", "peft", "trl", "datasets"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
