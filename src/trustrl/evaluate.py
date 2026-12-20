@@ -234,6 +234,7 @@ def main() -> None:
         "split": a.split,
         "ref": ref,
         "model": a.model,
+        "backbone_root": backbone_root(a),
         **summarize(actions, episodes, think_tokens),
     }
     if a.sweep:
@@ -241,6 +242,16 @@ def main() -> None:
     summary.update(extra)
     write(a.out / a.split, name, rows, summary)
     print(json.dumps(summary["metrics"], indent=1))
+
+
+def backbone_root(a) -> str | None:
+    """Pretrained model behind an LLM result (H2 checks both arms share it)."""
+    if a.method not in LLM_METHODS:
+        return None
+    from trustrl.prompt_eval import base_model_for
+    from trustrl.train import root_model
+
+    return root_model(base_model_for(a.adapter, a.model))
 
 
 def run_policy(a, episodes, built, seed):

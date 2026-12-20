@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from pathlib import Path
 
 INVALID_MAX = 0.2
@@ -109,17 +108,17 @@ def smoke_advice(result: dict) -> list[str]:
 
 # --- null rule ------------------------------------------------------------------------------------
 
-CKPT = re.compile(r"^(grpo-(token|think)-(correct|shuffled)-s\d+)(?:-checkpoint-(\d+))?$")
 
+def checkpoints(names: list[str], tag: str = "") -> dict[tuple[str, str], dict[int, str]]:
+    """(arm, reward) -> {step: result name} for one model tag. Final adapters are not
+    checkpoints here and are not used for the null rule."""
+    from trustrl.hypotheses import parse_name
 
-def checkpoints(names: list[str]) -> dict[tuple[str, str], dict[int, str]]:
-    """(arm, reward) -> {step: result name}. The final adapter counts as step 0 here and is
-    not used for the null rule."""
     out: dict[tuple[str, str], dict[int, str]] = {}
     for n in names:
-        m = CKPT.match(n)
-        if m and m.group(4):
-            out.setdefault((m.group(2), m.group(3)), {})[int(m.group(4))] = n
+        p = parse_name(n)
+        if p and p["step"] is not None and p["tag"] == tag:
+            out.setdefault((p["arm"], p["reward"]), {})[p["step"]] = n
     return out
 
 
