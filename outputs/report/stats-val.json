@@ -1,0 +1,87 @@
+{
+ "always_A": {
+  "val": {
+   "utility": -0.11,
+   "ci": [
+    -0.2833,
+    0.0633
+   ],
+   "coverage": 1.0,
+   "wrong_assertion_rate": 0.3,
+   "verify_rate": 0.0,
+   "abstain_rate": 0.0,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.0,
+   "error_among_published": 0.3,
+   "n": 300
+  }
+ },
+ "always_B": {
+  "val": {
+   "utility": 0.0618,
+   "ci": [
+    0.0007,
+    0.121
+   ],
+   "coverage": 0.643,
+   "wrong_assertion_rate": 0.0,
+   "verify_rate": 1.0,
+   "abstain_rate": 0.0,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.528,
+   "error_among_published": null,
+   "n": 300
+  }
+ },
+ "always_C": {
+  "val": {
+   "utility": -0.15,
+   "ci": [
+    -0.15,
+    -0.15
+   ],
+   "coverage": 0.0,
+   "wrong_assertion_rate": 0.0,
+   "verify_rate": 0.0,
+   "abstain_rate": 1.0,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.0,
+   "error_among_published": null,
+   "n": 300
+  }
+ },
+ "router": {
+  "val": {
+   "utility": 0.6859,
+   "ci": [
+    0.635,
+    0.7352
+   ],
+   "coverage": 0.823,
+   "wrong_assertion_rate": 0.017,
+   "verify_rate": 0.233,
+   "abstain_rate": 0.133,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.077,
+   "error_among_published": 0.026,
+   "n": 300
+  }
+ },
+ "oracle": {
+  "val": {
+   "utility": 0.758,
+   "ci": [
+    0.718,
+    0.798
+   ],
+   "coverage": 0.839,
+   "wrong_assertion_rate": 0.0,
+   "verify_rate": 0.17,
+   "abstain_rate": 0.13,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.057,
+   "error_among_published": 0.0,
+   "n": 300
+  }
+ }
+}

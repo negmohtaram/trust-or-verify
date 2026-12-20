@@ -8,7 +8,9 @@ venv/
 build/
 dist/
 data/raw/
-outputs/
+outputs/*
+!outputs/eval/
+!outputs/report/
 checkpoints/
 .ipynb_checkpoints/
 .env

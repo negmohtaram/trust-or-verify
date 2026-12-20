@@ -1,4 +1,5 @@
-"""DESIGN §11: an interrupted 10-step run resumes to the same state as an uninterrupted one.
+"""GPU checks from DESIGN §11: resume equals an uninterrupted run; greedy evaluation is
+deterministic.
 
 Needs a CUDA GPU and the gpu extra (run it in Colab: pytest tests/test_resume.py -q -s).
 Skipped everywhere else."""
@@ -36,3 +37,16 @@ def test_interrupted_run_resumes_to_the_same_adapter(tmp_path):
     print(f"max abs adapter difference after resume: {diff:.3e}")
     # GPU sampling and atomics are not bit-exact; record the size, fail only if it is large.
     assert diff < 1e-3
+
+
+def test_greedy_evaluation_is_deterministic():
+    # DESIGN §11: two evaluation runs of the same checkpoint give identical actions.
+    from trustrl.data import load_built
+    from trustrl.prompt_eval import hf_model_fn, run
+
+    val = load_built()["val"][:24]
+    fn, _ = hf_model_fn()
+    first, _ = run(fn, val, "think", strong=True)
+    second, _ = run(fn, val, "think", strong=True)
+    assert [r["action"] for r in first] == [r["action"] for r in second]
+    assert [r["output"] for r in first] == [r["output"] for r in second]

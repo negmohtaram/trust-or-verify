@@ -1,4 +1,4 @@
-.PHONY: test lint smoke
+.PHONY: test lint smoke report
 
 test:
 	pytest -q
@@ -14,3 +14,7 @@ smoke:
 	python -m trustrl.baselines > /dev/null
 	python -m trustrl.toy_bandit > /dev/null
 	@echo "smoke ok"
+
+# Rebuild tables, intervals and the plot from the committed outputs/eval files.
+report:
+	python -m trustrl.report
