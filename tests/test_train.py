@@ -177,6 +177,23 @@ def test_fit_to_trl_handles_old_and_new_versions():
     assert fit_to_trl(kw, new)[0]["scale_rewards"] == "none"
     with pytest.raises(RuntimeError):
         fit_to_trl(kw, {k: v for k, v in old.items() if k != "loss_type"})
+    # a missing field asked to be None ("no limit") is not a silent change
+    out, dropped = fit_to_trl(dict(kw, max_prompt_length=None), old)
+    assert "max_prompt_length" not in out and dropped == ["made_up"]
+
+
+def test_warmup_is_passed_as_steps():
+    kw = grpo_config_kwargs(RunConfig(steps=200), "o")
+    assert kw["warmup_steps"] == 10 and "warmup_ratio" not in kw
+
+
+def test_lora_init_is_seeded_before_the_adapter_is_made():
+    import inspect
+
+    from trustrl.train import load_policy
+
+    src = inspect.getsource(load_policy)
+    assert src.index("torch.manual_seed(cfg.seed)") < src.index("get_peft_model(model")
 
 
 def test_training_uses_gradient_checkpointing_on_the_t4():

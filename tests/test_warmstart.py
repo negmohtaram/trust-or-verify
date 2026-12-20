@@ -6,7 +6,14 @@ from tests.test_baselines import built  # noqa: F401  (module fixture)
 from trustrl.faults import HIDDEN_KEYS
 from trustrl.prompt_eval import MODEL, base_model_for
 from trustrl.train import require_warmstart
-from trustrl.warmstart import IGNORE, masked_example, pad_batch, warmstart_examples
+from trustrl.warmstart import (
+    IGNORE,
+    LETTERS,
+    free_letter,
+    masked_example,
+    pad_batch,
+    warmstart_examples,
+)
 
 
 def test_target_is_format_only(built):  # noqa: F811
@@ -35,6 +42,24 @@ def test_loss_only_on_target():
     ids, labels = masked_example([5, 6, 7], [8, 9])
     assert ids == [5, 6, 7, 8, 9]
     assert labels == [IGNORE, IGNORE, IGNORE, 8, 9]
+
+
+def test_free_letter_is_input_only_and_the_end_token_is_scored():
+    ids, labels = masked_example([5, 6], [8, 9], free_ids=[42], end_ids=[99])
+    assert ids == [5, 6, 8, 9, 42, 99]
+    assert labels == [IGNORE, IGNORE, 8, 9, IGNORE, 99]
+
+
+def test_free_letters_are_uniform_seeded_and_label_free(built):  # noqa: F811
+    xs = warmstart_examples(built["train"], data_seed=3)
+    counts = {c: sum(x["letter"] == c for x in xs) for c in LETTERS}
+    assert all(60 <= n <= 110 for n in counts.values()), counts  # 256 / 3 = 85
+    assert [x["letter"] for x in xs] == [
+        x["letter"] for x in warmstart_examples(built["train"], data_seed=3)
+    ]
+    # the draw uses only the seed and the episode id, never a label or a fault field
+    e = built["train"][0]
+    assert free_letter(3, e.episode_id) == free_letter(3, e.episode_id)
 
 
 def test_padding_is_ignored_by_loss_and_attention():

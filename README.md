@@ -72,7 +72,7 @@ python -m trustrl.evaluate --method adapter --arm think --adapter RUN/final --sp
 python -m trustrl.report --split val
 ```
 
-The think arm starts from a short supervised warm start, because zero-shot the model writes no check and a think arm trained from it would not think. The warm start uses 256 training prompts. Its target is a check line built from visible fields followed by `Decision:` with no action letter, so it teaches the format and carries no label or reward. The adapter is merged into the backbone, and both think runs start from that model, which is also their KL reference. The token arm does not need it. The warm-started model is evaluated on its own as the think arm's starting point.
+The think arm starts from a short supervised warm start, because zero-shot the model writes no check and a think arm trained from it would not think. The warm start uses 256 training prompts. Its target is a check line built from visible fields, then `Decision:`, a letter drawn at random with no loss on it, and the end-of-turn token. It teaches the format and when to stop, and carries no label or reward. The adapter is merged into the backbone, and both think runs start from that model, which is also their KL reference. The token arm does not need it. The warm-started model is evaluated on its own as the think arm's starting point.
 
 Evaluation is greedy, one output per episode, and every method goes through the same parser. Utility is recomputed from the episodes in `report.py`, never read from a results file. Intervals come from a paired bootstrap over tickets, since the two episodes of a ticket share one record. Test splits are refused for trained methods until `outputs/frozen.json` names the checkpoint chosen on validation.
 
