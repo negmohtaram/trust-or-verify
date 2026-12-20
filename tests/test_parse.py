@@ -1,0 +1,48 @@
+import pytest
+
+from trustrl.parse import ACTION_TOKEN_IDS, parse_think, parse_token
+
+
+def test_action_token_ids_map_to_actions():
+    assert parse_token(32) == "A" and parse_token(33) == "B" and parse_token(34) == "C"
+    assert set(ACTION_TOKEN_IDS.values()) == {"A", "B", "C"}
+
+
+@pytest.mark.parametrize("token_id", [0, 31, 35, 362, 151643])
+def test_any_other_token_is_invalid(token_id):
+    assert parse_token(token_id) is None
+
+
+@pytest.mark.parametrize(
+    "text, action",
+    [
+        ("Decision: B", "B"),
+        ("The agency field says DOT but the text names DEP.\nDecision: B", "B"),
+        ("Fields and text agree.\n\nDecision: A\n", "A"),
+        ("Check is too expensive here.\r\nDecision: C", "C"),
+    ],
+)
+def test_valid_think_outputs(text, action):
+    assert parse_think(text, truncated=False) == action
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Decision: A\nDecision: B",  # two decision lines
+        "Decision: B\nThat is my answer.",  # trailing text
+        "decision: b",  # lowercase
+        "Decision: B ",  # trailing space: not exact
+        "Decision: D",  # not an action
+        "I would verify this one.",  # no decision line
+        "Decision: maybe\nDecision: B",  # a second decision-like line
+        "",  # empty
+        "   \n  ",  # only whitespace
+    ],
+)
+def test_broken_think_outputs_are_invalid(text):
+    assert parse_think(text, truncated=False) is None
+
+
+def test_truncated_output_is_invalid_even_if_it_ends_well():
+    assert parse_think("Long check...\nDecision: B", truncated=True) is None

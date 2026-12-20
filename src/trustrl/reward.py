@@ -10,6 +10,7 @@ Answers are compared as typed canonical values (agency code, ISO date, yes/no,
 normalised category), never by substring.
 """
 
+import random
 import re
 from datetime import date
 
@@ -100,3 +101,19 @@ def verify_break_even_cost(p: float, q: float, error_loss: float) -> float:
     """Cost at which verifying and trusting have equal expected utility."""
     eu_trust = (1.0 + error_loss) * p - error_loss
     return expected_verify_reward(q, 0.0) - eu_trust
+
+
+def shuffle_group_rewards(rewards: list[float], valid: list[bool], seed: int) -> list[float]:
+    """Information-free control: permute the rewards of the valid completions inside one
+    group (one prompt, one cost setting). The group keeps the same reward values, but the
+    link between a completion's action and its reward is destroyed. Invalid completions
+    keep their real penalty. `seed` is logged by the trainer."""
+    if len(rewards) != len(valid):
+        raise ValueError("rewards and valid must have the same length")
+    idx = [i for i, ok in enumerate(valid) if ok]
+    values = [rewards[i] for i in idx]
+    random.Random(seed).shuffle(values)
+    out = list(rewards)
+    for i, v in zip(idx, values, strict=True):
+        out[i] = v
+    return out
