@@ -198,6 +198,7 @@ def main() -> None:
         if a.method not in LLM_METHODS
         else f"{a.method}-{a.arm}-{Path(a.adapter).parent.name if a.adapter else a.prompt}"
     )
+    name += f"-{a.shots}shot" if a.method == "prompt" and a.shots else ""
     name += "-sweep" if a.sweep else ""
     rows_extra, think_tokens, extra = None, None, {}
 
