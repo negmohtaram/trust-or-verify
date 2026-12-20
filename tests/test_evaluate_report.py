@@ -9,6 +9,7 @@ from trustrl.evaluate import (
     cheap_actions,
     check_frozen,
     full_metrics,
+    result_name,
     select_checkpoint,
     source_id,
     stratified_sample,
@@ -179,3 +180,15 @@ def test_blind_audit_hides_method_names(built):
     for name in rows:
         assert name not in md
     assert md.count("## ") <= 20
+
+
+def test_result_names_match_the_report_labels():
+    assert result_name("prompt", "think", "strong", 4, None, False) == "prompt-think-strong-4shot"
+    run = "outputs/runs/grpo-think-correct-s17"
+    assert result_name("adapter", "think", "strong", 0, run + "/final", False) == (
+        "grpo-think-correct-s17"
+    )
+    assert result_name("adapter", "think", "strong", 0, run + "/checkpoint-50", True) == (
+        "grpo-think-correct-s17-checkpoint-50-sweep"
+    )
+    assert result_name("router", "token", "strong", 0, None, False) == "router"

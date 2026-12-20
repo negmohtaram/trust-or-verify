@@ -161,6 +161,24 @@ def cheap_actions(method: str, episodes: list[Episode], built: dict) -> list[str
     raise ValueError(method)
 
 
+def result_name(
+    method: str, arm: str, prompt: str, shots: int, adapter: str | None, sweep: bool
+) -> str:
+    """File name of a result, matching the labels in report.py.
+
+    prompt  -> prompt-think-strong, prompt-think-strong-4shot
+    adapter -> the run folder (grpo-think-correct-s17), plus the checkpoint if not final
+    estimator / full-information -> their run folder (estimator-s17, full_info-s17)"""
+    if method in ("adapter", "estimator"):
+        path = Path(adapter)
+        name = path.parent.name if path.name == "final" else f"{path.parent.name}-{path.name}"
+    elif method == "prompt":
+        name = f"prompt-{arm}-{prompt}" + (f"-{shots}shot" if shots else "")
+    else:
+        name = method
+    return name + ("-sweep" if sweep else "")
+
+
 def write(out: Path, name: str, rows: list[dict], summary: dict) -> None:
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
@@ -193,13 +211,7 @@ def main() -> None:
         episodes = sweep_set(episodes, a.arm, seed)
     ref = a.adapter or f"prompt:{a.arm}:{a.prompt}:{a.shots}"
     check_frozen(a.method, a.split, ref)
-    name = a.name or (
-        a.method
-        if a.method not in LLM_METHODS
-        else f"{a.method}-{a.arm}-{Path(a.adapter).parent.name if a.adapter else a.prompt}"
-    )
-    name += f"-{a.shots}shot" if a.method == "prompt" and a.shots else ""
-    name += "-sweep" if a.sweep else ""
+    name = a.name or result_name(a.method, a.arm, a.prompt, a.shots, a.adapter, a.sweep)
     rows_extra, think_tokens, extra = None, None, {}
 
     if a.method not in LLM_METHODS:
