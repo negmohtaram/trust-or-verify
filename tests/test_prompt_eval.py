@@ -32,3 +32,32 @@ def test_shots_are_from_train_half_faulty_and_answer_with_the_oracle(built):  # 
     e = built["train"][0]
     assert shot_answer(e, "token") == oracle_action(e)
     assert shot_answer(e, "think").endswith(f"Decision: {oracle_action(e)}")
+
+
+class FakeV5Tokenizer:
+    """Mimics transformers v5: apply_chat_template returns a dict unless tokenize=False."""
+
+    def apply_chat_template(self, messages, add_generation_prompt=True, tokenize=True, **kw):
+        text = "".join(f"<{m['role']}>{m['content']}" for m in messages) + "<assistant>"
+        if tokenize:
+            return {"input_ids": [[1, 2, 3]], "attention_mask": [[1, 1, 1]]}
+        return text
+
+    def __call__(self, text, add_special_tokens=True):
+        return {"input_ids": [ord(ch) for ch in text]}
+
+
+def test_chat_input_ids_is_a_flat_list_under_transformers_v5():
+    from trustrl.prompts import chat_input_ids
+
+    msgs = [{"role": "system", "content": "sys"}, {"role": "user", "content": "hi"}]
+    ids = chat_input_ids(FakeV5Tokenizer(), msgs)
+    assert ids == [ord(ch) for ch in "<system>sys<user>hi<assistant>"]
+
+
+def test_input_lengths_counts_tokens_not_dict_keys(built):  # noqa: F811
+    from trustrl.prompt_eval import input_lengths
+
+    val = built["val"][:10]
+    lengths = input_lengths(FakeV5Tokenizer(), val, "token", strong=True)
+    assert lengths["p50"] > 100  # a real prompt length, not len(dict) == 2

@@ -300,9 +300,11 @@ def fp16_logits_finite(model, tok, messages: list[dict]) -> bool:
     """DESIGN §15 change 5: Qwen2.5 was trained in bf16 and a T4 has no bf16."""
     import torch
 
-    ids = tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt")
+    from trustrl.prompts import chat_input_ids
+
+    ids = torch.tensor([chat_input_ids(tok, messages)], device=model.device)
     with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
-        logits = model(ids.to(model.device)).logits
+        logits = model(ids).logits
     return bool(torch.isfinite(logits).all())
 
 
