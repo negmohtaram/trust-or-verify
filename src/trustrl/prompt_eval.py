@@ -86,12 +86,13 @@ def base_model_for(adapter: str | None, model_name: str | None = None) -> str:
 
 def load_model(model_name: str | None = None, adapter: str | None = None):
     """FP16 model on the GPU, with a trained LoRA adapter on top if one is given."""
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoTokenizer
+
+    from trustrl.train import load_backbone
 
     model_name = base_model_for(adapter, model_name)
     tok = AutoTokenizer.from_pretrained(model_name, padding_side="left")
-    model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch.float16)
+    model = load_backbone(model_name)
     if adapter:
         from peft import PeftModel
 
