@@ -819,6 +819,9 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=Path("outputs/episodes"))
     parser.add_argument("--summary", type=Path, default=Path("data/episodes_summary.json"))
     parser.add_argument("--audit", type=int, default=0, help="write a 40-episode train audit")
+    parser.add_argument(
+        "--check", action="store_true", help="compare hashes with the summary, do not write it"
+    )
     args = parser.parse_args()
 
     records = [json.loads(line) for line in args.sample.read_text().splitlines() if line]
@@ -833,6 +836,11 @@ def main() -> None:
             **summarize_episodes(eps),
             "sha256": hashlib.sha256(text.encode()).hexdigest(),
         }
+    if args.check:
+        expected = json.loads(args.summary.read_text())["splits"]
+        bad = [n for n, v in summary["splits"].items() if v["sha256"] != expected[n]["sha256"]]
+        print("episodes match the committed summary" if not bad else f"MISMATCH: {bad}")
+        raise SystemExit(1 if bad else 0)
     args.summary.write_text(json.dumps(summary, indent=1) + "\n")
     if args.audit:
         sample = audit_sample(built["train"], args.seed)[: args.audit]
