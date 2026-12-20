@@ -13,6 +13,7 @@ ACTION_TOKEN_IDS = {32: "A", 33: "B", 34: "C"}
 THINK_MAX_NEW_TOKENS = 128
 _DECISION = re.compile(r"^Decision: (A|B|C)$")
 _DECISION_LIKE = re.compile(r"^\s*decision\b", re.IGNORECASE)
+_TRAILING_DECISION = re.compile(r"\bDecision: (A|B|C)\.?$")
 
 
 def parse_token(token_id: int, ids: dict[int, str] = ACTION_TOKEN_IDS) -> str | None:
@@ -31,3 +32,22 @@ def parse_think(text: str, truncated: bool) -> str | None:
         return None
     m = _DECISION.match(lines[-1])
     return m.group(1) if m else None
+
+
+def same_line_decision(text: str) -> bool:
+    """The last line ends with the decision but does not start with it, as in
+    "Check: ... cache age is zero hours; Decision: A". Diagnostics only: the parser
+    stays strict, so this output is still invalid."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    return bool(
+        lines and _TRAILING_DECISION.search(lines[-1]) and not _DECISION_LIKE.match(lines[-1])
+    )
+
+
+def invalid_kind(text: str, truncated: bool) -> str | None:
+    """Why a think output is invalid: truncated, same_line or other (None if valid)."""
+    if parse_think(text, truncated) is not None:
+        return None
+    if truncated:
+        return "truncated"
+    return "same_line" if same_line_decision(text) else "other"

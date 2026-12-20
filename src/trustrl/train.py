@@ -22,7 +22,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from trustrl.faults import Episode, order_key, visible_view
-from trustrl.parse import THINK_MAX_NEW_TOKENS, parse_think, parse_token
+from trustrl.parse import THINK_MAX_NEW_TOKENS, parse_think, parse_token, same_line_decision
 from trustrl.prompts import build_messages
 from trustrl.reward import (
     ABSTAIN_COST,
@@ -175,9 +175,10 @@ class TrustReward:
             self.step = state.global_step
         n = len(completions)
         ids = kw.get("completion_ids") or [None] * n
+        texts = [_text(c) for c in completions]
         actions = [
-            parse_completion(self.cfg.arm, _text(c), i, self.eos_id)
-            for c, i in zip(completions, ids, strict=True)
+            parse_completion(self.cfg.arm, t, i, self.eos_id)
+            for t, i in zip(texts, ids, strict=True)
         ]
         cols = [{k: kw[k][j] for k in ("candidate_correct", "c", "L", "q")} for j in range(n)]
         raw = self.raw_rewards(actions, cols)
@@ -192,10 +193,15 @@ class TrustReward:
                 new = shuffle_group_rewards([raw[j] for j in idx], [valid[j] for j in idx], s)
                 for j, v in zip(idx, new, strict=True):
                     used[j] = v
-        self._log(actions, raw, used, groups, ids)
+        same_line = None
+        if self.cfg.arm == "think":
+            same_line = sum(
+                a is None and same_line_decision(t) for a, t in zip(actions, texts, strict=True)
+            )
+        self._log(actions, raw, used, groups, ids, same_line)
         return [r / REWARD_SCALE for r in used]
 
-    def _log(self, actions, raw, used, groups, ids) -> None:
+    def _log(self, actions, raw, used, groups, ids, same_line=None) -> None:
         if self.log_path is None:
             return
         n = len(actions)
@@ -206,6 +212,8 @@ class TrustReward:
             "n": n,
             "mix": {a: round(actions.count(a) / n, 3) for a in ACTIONS},
             "invalid": round(sum(a not in ACTIONS for a in actions) / n, 3),
+            # think arm: invalid because the decision sits at the end of the check line
+            "invalid_same_line": None if same_line is None else round(same_line / n, 3),
             "raw_reward_mean": round(sum(raw) / n, 4),
             "zero_variance_groups": round(zero_var / len(groups), 3),
             "mean_completion_tokens": round(sum(lengths) / len(lengths), 1) if lengths else None,
