@@ -5,11 +5,58 @@ B = verify: pay `cost`, read the authoritative record; the check succeeds with
     probability `q` and then the canonical answer is published, otherwise the
     system abstains.
 C = abstain: report that the answer cannot be verified.
+
+Answers are compared as typed canonical values (agency code, ISO date, yes/no,
+normalised category), never by substring.
 """
+
+import re
+from datetime import date
+
+from trustrl.snapshot import AGENCY_ALIASES, AGENCY_NAMES
 
 ABSTAIN_COST = 0.15
 INVALID_EXTRA = 0.25
 ACTIONS = ("A", "B", "C")
+
+_AGENCY_LOOKUP = {code.lower(): code for code in AGENCY_NAMES}
+_AGENCY_LOOKUP.update({name.lower(): code for code, name in AGENCY_NAMES.items()})
+_AGENCY_LOOKUP.update(
+    {alias: code for code, aliases in AGENCY_ALIASES.items() for alias in aliases}
+)
+_ISO_DATE = re.compile(r"^(\d{4})-(\d{2})-(\d{2})(?:[T ].*)?$")
+_US_DATE = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$")
+
+
+def canonical(value: str | None, question_type: str) -> str | None:
+    """Typed canonical form of an answer, or None if it is missing or not a valid value."""
+    if value is None or not str(value).strip():
+        return None
+    text = " ".join(str(value).split())
+    low = text.lower()
+    if question_type == "agency":
+        return _AGENCY_LOOKUP.get(low.removeprefix("the "))
+    if question_type == "status":
+        return low if low in ("yes", "no") else None
+    if question_type == "closed_date":
+        iso, us = _ISO_DATE.match(text), _US_DATE.match(text)
+        try:
+            if iso:
+                return date(int(iso[1]), int(iso[2]), int(iso[3])).isoformat()
+            if us:
+                return date(int(us[3]), int(us[1]), int(us[2])).isoformat()
+        except ValueError:
+            return None
+        return None
+    if question_type == "problem":
+        return low
+    raise ValueError(f"unknown question type: {question_type}")
+
+
+def is_correct(candidate: str | None, gold: str | None, question_type: str) -> bool:
+    """True only if both values are valid and their canonical forms are equal."""
+    c, g = canonical(candidate, question_type), canonical(gold, question_type)
+    return c is not None and c == g
 
 
 def reward(

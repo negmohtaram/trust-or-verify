@@ -6,8 +6,10 @@ import pytest
 from trustrl.reward import (
     ABSTAIN_COST,
     bayes_action,
+    canonical,
     expected_utility,
     expected_verify_reward,
+    is_correct,
     reward,
     verify_break_even_cost,
 )
@@ -77,3 +79,55 @@ def test_bayes_action_matches_enumeration():
         }
         best = max(values.values())
         assert values[bayes_action(p, q, c, loss)] == pytest.approx(best)
+
+
+# --- answer matching -----------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "candidate, gold",
+    [
+        ("Department of Transportation", "DOT"),
+        ("DOT", "DOT"),
+        ("the department of transportation", "DOT"),
+        ("NYC Parks", "DPR"),
+        ("Police Department", "NYPD"),
+    ],
+)
+def test_agency_aliases_match(candidate, gold):
+    assert is_correct(candidate, gold, "agency")
+
+
+@pytest.mark.parametrize(
+    "candidate, gold, qtype",
+    [
+        ("Department of Sanitation", "DOT", "agency"),  # wrong entity
+        ("Transportation Department", "DOT", "agency"),  # not in the alias table
+        ("Department of Transportation and Parks", "DOT", "agency"),  # no substring match
+        ("2024-09-12", "2024-09-13", "closed_date"),  # wrong date
+        ("2024-09-13", "2024-09-13T22:10:33.000", "closed_date"),  # date part matches
+        ("Street Condition", "Sidewalk Condition", "problem"),  # wrong field value
+    ],
+)
+def test_wrong_values_never_match(candidate, gold, qtype):
+    expected = candidate[:10] == gold[:10] and qtype == "closed_date"
+    assert is_correct(candidate, gold, qtype) is expected
+
+
+def test_dates_match_across_formats():
+    assert canonical("09/13/2024", "closed_date") == "2024-09-13"
+    assert canonical("2024-09-13T22:10:33.000", "closed_date") == "2024-09-13"
+    assert canonical("2024-02-30", "closed_date") is None  # not a real date
+
+
+def test_status_and_problem_are_normalised():
+    assert is_correct(" Yes ", "yes", "status")
+    assert not is_correct("closed", "yes", "status")  # only yes/no are valid
+    assert is_correct("street  condition", "Street Condition", "problem")
+
+
+@pytest.mark.parametrize("missing", [None, "", "   "])
+@pytest.mark.parametrize("qtype", ["agency", "status", "closed_date", "problem"])
+def test_missing_value_is_never_correct(missing, qtype):
+    assert canonical(missing, qtype) is None
+    assert not is_correct(missing, missing, qtype)
