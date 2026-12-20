@@ -44,6 +44,30 @@ def root_model(model: str) -> str:
     return json.loads(ws.read_text())["base_model"] if ws.exists() else model
 
 
+def stored_warmstart_base(name: str) -> str | None:
+    """The base model of a warm start stored as its LoRA adapter (warmstart.json plus
+    adapter_config.json), else None (a plain model name or a full model folder)."""
+    d = Path(name)
+    if (d / "warmstart.json").exists() and (d / "adapter_config.json").exists():
+        return json.loads((d / "warmstart.json").read_text())["base_model"]
+    return None
+
+
+def load_backbone(name: str):
+    """FP16 causal LM. A warm start is kept as its adapter (about 9 MB, not a 3 GB model) and
+    merged into its base here, so any session rebuilds the same backbone from small files."""
+    import torch
+    from transformers import AutoModelForCausalLM
+
+    base = stored_warmstart_base(name)
+    if base is None:
+        return AutoModelForCausalLM.from_pretrained(name, torch_dtype=torch.float16)
+    from peft import PeftModel
+
+    model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.float16)
+    return PeftModel.from_pretrained(model, name).merge_and_unload()
+
+
 def model_tag(model: str) -> str:
     """'' for the default model, else '-<short name>' so runs at another size get their
     own names (H2 compares arms at one model size)."""
@@ -310,10 +334,10 @@ def load_policy(cfg: RunConfig):
     cannot unscale FP16 gradients)."""
     import torch
     from peft import LoraConfig, get_peft_model
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(cfg.model, padding_side="left")
-    model = AutoModelForCausalLM.from_pretrained(cfg.model, torch_dtype=torch.float16)
+    model = load_backbone(cfg.model)
     # Recompute each layer in the backward pass instead of storing its activations: 8 prompts
     # of ~800 tokens would otherwise need ~13 GB of activations on a 15 GB T4.
     # The library switches the KV cache off for training steps only, so generation stays fast.

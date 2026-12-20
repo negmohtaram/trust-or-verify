@@ -13,9 +13,9 @@ reaches the model. The letter is random and carries no loss, so the model learns
 about which letter to pick; the letter stays its own choice. Version 1 stopped the target at
 "Decision:", so nothing taught the model to end its turn after the letter (21 of 300
 validation outputs had a broken format that was not a cut-off). Version 2 scores the
-end-of-turn token after the letter. The adapter is merged into the backbone, and both
-think runs (correct and shuffled) start from the merged model, which is also their KL
-reference.
+end-of-turn token after the letter. Only the adapter is saved (about 9 MB); every think run
+and evaluation merges it into the base when it loads (`train.load_backbone`). Both think
+runs (correct and shuffled) start from that merged model, which is also their KL reference.
 
     python -m trustrl.warmstart --out outputs/warmstart
 """
@@ -147,15 +147,13 @@ def train_warmstart(
             scaler.update()
             sched.step()
             losses.append(round(float(loss), 4))
-    merged = model.merge_and_unload()
-    merged.gradient_checkpointing_disable()  # the saved model is for generation and GRPO
-    merged.config.use_cache = True
-    merged = merged.to(torch.float16)
-    merged.save_pretrained(str(out))
+    # The adapter alone: a merged 3 GB copy did not survive on a nearly full Drive (Dec 20).
+    model.save_pretrained(str(out))
     tok.save_pretrained(str(out))
     letters = [x["letter"] for x in examples]
     record = {
         "version": VERSION,
+        "stored_as": "adapter",
         "base_model": model_name,
         "end_token": tok.eos_token,
         "letter_counts": {c: letters.count(c) for c in LETTERS},

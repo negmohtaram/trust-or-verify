@@ -93,3 +93,21 @@ def test_loss_is_scored_where_each_target_token_is_predicted():
     labels = [IGNORE, IGNORE, IGNORE, 8, 9, IGNORE]
     assert loss_positions(labels) == [(2, 8), (3, 9)]  # output at t predicts token t+1
     assert loss_positions([IGNORE, IGNORE]) == []
+
+
+def test_a_warm_start_is_stored_as_its_adapter(tmp_path):
+    import inspect
+
+    from trustrl import warmstart
+    from trustrl.train import stored_warmstart_base
+
+    ws = tmp_path / "ws"
+    ws.mkdir()
+    (ws / "warmstart.json").write_text(json.dumps({"base_model": MODEL, "version": 2}))
+    assert stored_warmstart_base(str(ws)) is None  # no adapter yet: not a stored warm start
+    (ws / "adapter_config.json").write_text(json.dumps({"base_model_name_or_path": MODEL}))
+    assert stored_warmstart_base(str(ws)) == MODEL
+    assert stored_warmstart_base(MODEL) is None  # a plain model name loads as itself
+    # the saved warm start is the adapter (about 9 MB), never a merged 3 GB copy
+    src = inspect.getsource(warmstart.train_warmstart)
+    assert "merge_and_unload" not in src and "model.save_pretrained" in src
