@@ -238,6 +238,7 @@ def grpo_config_kwargs(cfg: RunConfig, out_dir: str) -> dict:
         "epsilon": cfg.clip,
         "temperature": 1.0,
         "top_p": 1.0,
+        "top_k": 0,  # no top-k cut: pure temperature-1 sampling, as in the design
         "max_completion_length": cfg.max_new_tokens,
         "max_prompt_length": None,  # never cut evidence; lengths are logged instead
         "mask_truncated_completions": False,  # truncation is scored as invalid instead

@@ -23,7 +23,7 @@ from trustrl.prompts import build_messages, chat_input_ids, visible_check
 MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
 
 # model_fn(messages, arm) -> (output, truncated); output is a token id (token arm) or text.
-ModelFn = Callable[[list[dict], str], tuple[int | str, bool]]
+ModelFn = Callable[..., tuple[int | str, bool]]  # (messages, arm, seed=None)
 
 
 def shot_answer(e: Episode, arm: str) -> str:
@@ -50,11 +50,17 @@ def run(
     arm: str,
     strong: bool,
     shots: list[tuple[dict, str]] = (),
+    sample: int | None = None,
 ) -> tuple[list[dict], dict]:
-    """Decode every episode, parse, score. Returns (per-episode rows, metrics)."""
+    """Decode every episode, parse, score. Returns (per-episode rows, metrics).
+    sample=k draws the k-th temperature-1 sample of each episode instead of greedy."""
     rows, actions = [], []
     for e in episodes:
-        out, truncated = model_fn(build_messages(visible_view(e), arm, strong, shots), arm)
+        msgs = build_messages(visible_view(e), arm, strong, shots)
+        if sample is None:
+            out, truncated = model_fn(msgs, arm)
+        else:
+            out, truncated = model_fn(msgs, arm, seed=sample_seed(e.episode_id, sample))
         action = parse_token(out) if arm == "token" else parse_think(out, truncated)
         actions.append(action)
         rows.append(
@@ -94,22 +100,41 @@ def load_model(model_name: str | None = None, adapter: str | None = None):
     return model, tok
 
 
+def sampling_kwargs(seed: int | None) -> dict:
+    """Greedy unless a seed is given; then pure sampling as in training (temperature 1,
+    top-p 1, no top-k cut)."""
+    if seed is None:
+        return {"do_sample": False}
+    return {"do_sample": True, "temperature": 1.0, "top_p": 1.0, "top_k": 0}
+
+
+def sample_seed(episode_id: str, k: int) -> int:
+    """Seed for the k-th sample of an episode: fixed by the episode, not by the order of
+    evaluation, so a resumed or sliced run draws the same samples."""
+    import hashlib
+
+    return int(hashlib.sha256(f"sample:{episode_id}:{k}".encode()).hexdigest()[:8], 16)
+
+
 def hf_model_fn(model_name: str | None = None, adapter: str | None = None):
-    """Load the model once and return (model_fn, tokenizer). Imports torch lazily."""
+    """Load the model once and return (model_fn, tokenizer). Imports torch lazily.
+    model_fn(messages, arm, seed=None): greedy, or one temperature-1 sample for a seed."""
     import torch
 
     model, tok = load_model(model_name, adapter)
 
     @torch.no_grad()
-    def fn(messages, arm):
+    def fn(messages, arm, seed=None):
         ids = torch.tensor([chat_input_ids(tok, messages)], device="cuda")
         cap = 1 if arm == "token" else THINK_MAX_NEW_TOKENS
+        if seed is not None:
+            torch.manual_seed(seed)
         out = model.generate(
             ids,
             attention_mask=torch.ones_like(ids),
             max_new_tokens=cap,
-            do_sample=False,
             pad_token_id=tok.eos_token_id,
+            **sampling_kwargs(seed),
         )
         new = out[0, ids.shape[1] :].tolist()
         if arm == "token":
