@@ -69,10 +69,14 @@ python -m trustrl.train --arm think --reward shuffled --model WS  # information-
 python -m trustrl.learners full_info                      # exact expected reward, no sampling
 python -m trustrl.learners estimator                      # P(correct) + Bayes rule
 python -m trustrl.evaluate --method adapter --arm think --adapter RUN/final --split val
-python -m trustrl.report --split val
+python -m trustrl.report --split val                      # tables, utility + cost-response plots
+python -m trustrl.runlog RUN [RUN ...]                    # training curves, 25-step windows
+python -m trustrl.gaming RESULTS.jsonl [...] --split val  # reward-gaming signals, think arm
 ```
 
 The think arm starts from a short supervised warm start, because zero-shot the model writes no check and a think arm trained from it would not think. The warm start uses 256 training prompts. Its target is a check line built from visible fields, then `Decision:`, a letter drawn at random with no loss on it, and the end-of-turn token. It teaches the format and when to stop, and carries no label or reward. The adapter is merged into the backbone, and both think runs start from that model, which is also their KL reference. The token arm does not need it. The warm-started model is evaluated on its own as the think arm's starting point.
+
+GRPO never scores the check text, so every think output is also checked for reward gaming. The signals are a check that states a red flag and still trusts, ID, cache-age or date-order claims that contradict the visible fields, and template checks repeated across tickets. All plots are plain SVG written by the report code, with no plotting library.
 
 Evaluation is greedy, one output per episode, and every method goes through the same parser. Utility is recomputed from the episodes in `report.py`, never read from a results file. Intervals come from a paired bootstrap over tickets, since the two episodes of a ticket share one record. Test splits are refused for trained methods until `outputs/frozen.json` names the checkpoint chosen on validation.
 

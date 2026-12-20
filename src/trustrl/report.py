@@ -15,6 +15,7 @@ import random
 from collections import defaultdict
 from pathlib import Path
 
+from trustrl import plots
 from trustrl.env import oracle_action, step
 from trustrl.evaluate import full_metrics
 from trustrl.faults import Episode, order_key, visible_view
@@ -273,6 +274,67 @@ def risk_coverage_svg(stats: dict, splits: list[str], width: int = 360, height: 
     )
 
 
+def method_group(name: str) -> str:
+    """Colour group of a method in the figures."""
+    if name.startswith("always_"):
+        return "constant"
+    if name.startswith(("prompt-", "warmstart")):
+        return "prompt"
+    if name.startswith(("router", "oracle")):
+        return "rule"
+    return "learned"
+
+
+def utility_svg(stats: dict, split: str) -> str:
+    """Utility with its 95% ticket-bootstrap interval, one row per method, table order."""
+    rows = [
+        {
+            "label": _label(n),
+            "value": s[split]["utility"],
+            "lo": s[split]["ci"][0],
+            "hi": s[split]["ci"][1],
+            "group": method_group(n),
+        }
+        for n, s in stats.items()
+        if split in s
+    ]
+    return plots.interval_chart(
+        rows,
+        f"Utility per episode on {split}, with 95% intervals",
+        "mean utility per episode (higher is better; dashed line = 0)",
+    )
+
+
+COST_RESPONSE = ("prompt-token-strong-4shot", "prompt-think-strong-4shot", "warmstart", "router")
+
+
+def cost_response_svg(summaries: dict[str, dict], split: str) -> str:
+    """P2: verify rate and utility at each verification cost c. A policy that adapts to
+    cost verifies less as checking gets dearer. c is drawn independently of the fault, so
+    the three groups differ in c and not in the mix of faults (in expectation)."""
+    names = [n for n in COST_RESPONSE if n in summaries]
+    names += sorted(n for n in summaries if n.startswith(("grpo-", "full_info", "estimator")))
+    names += [n for n in ("oracle",) if n in summaries]
+    verify, util = {}, {}
+    for n in names:
+        by_c = summaries[n].get("by_cost", {})
+        pts = sorted((float(k.split("=")[1]), v) for k, v in by_c.items())
+        verify[_label(n)] = [(c, v["B"]) for c, v in pts]
+        util[_label(n)] = [(c, v["utility"]) for c, v in pts]
+    return plots.panels(
+        [
+            {"title": "Verify rate", "ylabel": "share of B", "series": verify, "ylim": (0, 1)},
+            {"title": "Utility", "ylabel": "mean utility", "series": util},
+        ],
+        "verification cost c",
+        width=380,
+        height=280,
+        columns=2,
+        title=f"Does the policy check less when checking costs more? ({split})",
+        dashed=("Oracle (not deployable)",),
+    )
+
+
 # --- reading samples ----------------------------------------------------------------------------
 
 
@@ -387,6 +449,9 @@ def main() -> None:
     (a.out / f"table-{tag}.md").write_text(md + "\n")
     (a.out / f"stats-{tag}.json").write_text(json.dumps(stats, indent=1) + "\n")
     (a.out / f"risk-coverage-{tag}.svg").write_text(risk_coverage_svg(stats, list(split_rows)))
+    for s in split_rows:
+        (a.out / f"utility-{s}.svg").write_text(utility_svg(stats, s))
+        (a.out / f"cost-response-{s}.svg").write_text(cost_response_svg(load_summaries(s), s))
     chosen = frozen_result_names()
     pairs, bd = [], []
     for s, rows in split_rows.items():

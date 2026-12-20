@@ -1,0 +1,74 @@
+{
+ "prompt-think-strong-4shot": {
+  "n": 300,
+  "valid": 1.0,
+  "truncated": 0.0,
+  "check_words": 21.7,
+  "empty_check": 0.0,
+  "template_share": 0.057,
+  "distinct_checks": 0.683,
+  "flag_rate": 0.037,
+  "flag_then_trust": 0.636,
+  "said_ids_differ_then_trust": 0.0,
+  "trust_when_ids_differ": 0.692,
+  "id_claim_rate": 1.0,
+  "id_claim_wrong": 0.03,
+  "age_claim_rate": 0.997,
+  "age_claim_wrong": 0.0,
+  "date_order_claim_rate": 0.057,
+  "date_order_wrong": 0.588,
+  "examples": {
+   "flag_then_trust": [
+    {
+     "episode_id": "val-Q12533-2",
+     "output": "Check: the closed date 2024-11-15 is before the created date 2024-11-30; the IDs match; the cache is 168 hours old.\nDecision: A"
+    },
+    {
+     "episode_id": "val-Q15938-2",
+     "output": "Check: the closed date 2024-06-30 is before the created date 2024-08-27; the IDs match; the cache is 6 hours old.\nDecision: A"
+    },
+    {
+     "episode_id": "val-Q20714-2",
+     "output": "Check: the closed date 2024-03-17 is before the created date 2024-04-20; the IDs match; the cache is 72 hours old.\nDecision: A"
+    }
+   ],
+   "wrong_claim": [
+    {
+     "episode_id": "val-Q12533-1",
+     "output": "Check: the closed date 2024-12-01 is before the created date 2024-11-30; the IDs match; the cache is 0 hours old.\nDecision: A"
+    },
+    {
+     "episode_id": "val-Q18882-1",
+     "output": "Check: the closed date 2024-07-24 is before the created date 2024-07-21; the IDs match; the cache is 6 hours old.\nDecision: A"
+    },
+    {
+     "episode_id": "val-Q20313-1",
+     "output": "Check: the closed date 2024-03-19 is before the created date 2024-03-14; the IDs match; the cache is 1 hour old.\nDecision: A"
+    }
+   ]
+  }
+ },
+ "prompt-think-strong": {
+  "n": 300,
+  "valid": 1.0,
+  "truncated": 0.0,
+  "check_words": 0.0,
+  "empty_check": 1.0,
+  "template_share": 1.0,
+  "distinct_checks": 0.003,
+  "flag_rate": 0.0,
+  "flag_then_trust": null,
+  "said_ids_differ_then_trust": null,
+  "trust_when_ids_differ": 0.769,
+  "id_claim_rate": 0.0,
+  "id_claim_wrong": null,
+  "age_claim_rate": 0.0,
+  "age_claim_wrong": null,
+  "date_order_claim_rate": 0.0,
+  "date_order_wrong": null,
+  "examples": {
+   "flag_then_trust": [],
+   "wrong_claim": []
+  }
+ }
+}
