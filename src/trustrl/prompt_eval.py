@@ -18,7 +18,7 @@ from trustrl.baselines import evaluate
 from trustrl.env import oracle_action
 from trustrl.faults import Episode, build_all, order_key, visible_view
 from trustrl.parse import ACTION_TOKEN_IDS, THINK_MAX_NEW_TOKENS, parse_think, parse_token
-from trustrl.prompts import build_messages
+from trustrl.prompts import build_messages, chat_input_ids
 
 MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
 
@@ -85,11 +85,14 @@ def hf_model_fn(model_name: str = MODEL, adapter: str | None = None):
 
     @torch.no_grad()
     def fn(messages, arm):
-        ids = tok.apply_chat_template(messages, add_generation_prompt=True, return_tensors="pt")
-        ids = ids.to("cuda")
+        ids = torch.tensor([chat_input_ids(tok, messages)], device="cuda")
         cap = 1 if arm == "token" else THINK_MAX_NEW_TOKENS
         out = model.generate(
-            ids, max_new_tokens=cap, do_sample=False, pad_token_id=tok.eos_token_id
+            ids,
+            attention_mask=torch.ones_like(ids),
+            max_new_tokens=cap,
+            do_sample=False,
+            pad_token_id=tok.eos_token_id,
         )
         new = out[0, ids.shape[1] :].tolist()
         if arm == "token":
@@ -102,11 +105,7 @@ def hf_model_fn(model_name: str = MODEL, adapter: str | None = None):
 
 def input_lengths(tok, episodes: list[Episode], arm: str, strong: bool, shots=()) -> dict:
     lengths = sorted(
-        len(
-            tok.apply_chat_template(
-                build_messages(visible_view(e), arm, strong, shots), add_generation_prompt=True
-            )
-        )
+        len(chat_input_ids(tok, build_messages(visible_view(e), arm, strong, shots)))
         for e in episodes
     )
     return {

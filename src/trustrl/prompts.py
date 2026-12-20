@@ -65,3 +65,12 @@ def build_messages(
         messages.append({"role": "assistant", "content": answer})
     messages.append({"role": "user", "content": user_message(view)})
     return messages
+
+
+def chat_input_ids(tok, messages: list[dict]) -> list[int]:
+    """Token ids of a chat prompt with the generation prompt, the same in transformers v4
+    and v5. In v5, apply_chat_template(..., return_tensors="pt") returns a dict instead of a
+    tensor, so the prompt is rendered to text first and then tokenised; the chat template's
+    special tokens are in the text, so no extra special tokens are added."""
+    text = tok.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
+    return list(tok(text, add_special_tokens=False)["input_ids"])
