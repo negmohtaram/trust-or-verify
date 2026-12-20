@@ -59,3 +59,12 @@ def test_think_run_needs_the_warm_start(tmp_path):
         require_warmstart(str(tmp_path))
     (tmp_path / "warmstart.json").write_text("{}")
     require_warmstart(str(tmp_path))
+
+
+def test_loss_is_scored_where_each_target_token_is_predicted():
+    from trustrl.warmstart import loss_positions
+
+    # prompt 3 tokens (ignored), target [8, 9], then one pad (ignored)
+    labels = [IGNORE, IGNORE, IGNORE, 8, 9, IGNORE]
+    assert loss_positions(labels) == [(2, 8), (3, 9)]  # output at t predicts token t+1
+    assert loss_positions([IGNORE, IGNORE]) == []

@@ -177,3 +177,12 @@ def test_fit_to_trl_handles_old_and_new_versions():
     assert fit_to_trl(kw, new)[0]["scale_rewards"] == "none"
     with pytest.raises(RuntimeError):
         fit_to_trl(kw, {k: v for k, v in old.items() if k != "loss_type"})
+
+
+def test_training_uses_gradient_checkpointing_on_the_t4():
+    from trustrl.train import RunConfig, grpo_config_kwargs
+
+    kw = grpo_config_kwargs(RunConfig(arm="think"), "out")
+    assert kw["gradient_checkpointing"] is True
+    assert kw["gradient_checkpointing_kwargs"] == {"use_reentrant": False}
+    assert kw["per_device_train_batch_size"] * kw["gradient_accumulation_steps"] == 32

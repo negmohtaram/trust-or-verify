@@ -51,6 +51,12 @@ def masked_example(prompt_ids: list[int], target_ids: list[int]) -> tuple[list[i
     return prompt_ids + target_ids, [IGNORE] * len(prompt_ids) + target_ids
 
 
+def loss_positions(labels: list[int]) -> list[tuple[int, int]]:
+    """(position, token) pairs for the loss: the output at position t predicts token t+1, so
+    every target token at t+1 is scored from position t. Padding and prompt are skipped."""
+    return [(t, labels[t + 1]) for t in range(len(labels) - 1) if labels[t + 1] != IGNORE]
+
+
 def pad_batch(pairs: list[tuple[list[int], list[int]]], pad_id: int):
     """Right padding: (input_ids, labels, attention_mask) as lists of equal length."""
     width = max(len(ids) for ids, _ in pairs)
@@ -69,13 +75,14 @@ def train_warmstart(
     import torch
 
     from trustrl.data import data_fingerprint, data_seed, load_built
-    from trustrl.learners import _batches, _optimiser
+    from trustrl.learners import _batches, _optimiser, split_head
     from trustrl.train import RunConfig, load_policy
 
     torch.manual_seed(seed)
     out.mkdir(parents=True, exist_ok=True)
     examples = warmstart_examples(load_built()["train"], data_seed())
     model, tok = load_policy(RunConfig(arm="think", seed=seed, model=model_name))
+    body, head = split_head(model)
     pairs = [
         masked_example(
             chat_input_ids(tok, x["prompt"]),
@@ -90,11 +97,24 @@ def train_warmstart(
     model.train()
     for _ in range(epochs):
         for chunk in _batches(pairs, batch):
-            ids, labels, mask = (
-                torch.tensor(t, device=model.device) for t in pad_batch(chunk, tok.pad_token_id)
-            )
+            ids, labels, mask = pad_batch(chunk, tok.pad_token_id)
+            rows, cols, targets = [], [], []
+            for i, lab in enumerate(labels):
+                for t, tgt in loss_positions(lab):
+                    rows.append(i)
+                    cols.append(t)
+                    targets.append(tgt)
+            dev = model.device
             with torch.autocast("cuda", dtype=torch.float16):
-                loss = model(input_ids=ids, attention_mask=mask, labels=labels).loss
+                hidden = body(
+                    input_ids=torch.tensor(ids, device=dev),
+                    attention_mask=torch.tensor(mask, device=dev),
+                ).last_hidden_state
+                picked = hidden[torch.tensor(rows, device=dev), torch.tensor(cols, device=dev)]
+                logits = head(picked)
+            loss = torch.nn.functional.cross_entropy(
+                logits.float(), torch.tensor(targets, device=dev)
+            )
             opt.zero_grad()
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
@@ -104,6 +124,8 @@ def train_warmstart(
             sched.step()
             losses.append(round(float(loss), 4))
     merged = model.merge_and_unload()
+    merged.gradient_checkpointing_disable()  # the saved model is for generation and GRPO
+    merged.config.use_cache = True
     merged = merged.to(torch.float16)
     merged.save_pretrained(str(out))
     tok.save_pretrained(str(out))

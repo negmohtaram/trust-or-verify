@@ -157,7 +157,18 @@ def last_logits(model, tok, message_lists: list[list[dict]]):
         for m in message_lists
     ]
     enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
-    return model(**enc).logits[:, -1, :]
+    body, head = split_head(model)
+    hidden = body(input_ids=enc["input_ids"], attention_mask=enc["attention_mask"])
+    return head(hidden.last_hidden_state[:, -1, :])
+
+
+def split_head(model):
+    """(transformer body, output head). Calling the body and then the head on chosen
+    positions avoids a [batch, length, vocab] tensor: about 150k scores per position, a few
+    GB for one batch of 700-token prompts on a T4. LoRA layers sit inside the body, so they
+    still apply, and `disable_adapter()` still switches them off."""
+    base = model.get_base_model() if hasattr(model, "get_base_model") else model
+    return base.model, base.lm_head
 
 
 def single_token_id(tok, word: str) -> int:

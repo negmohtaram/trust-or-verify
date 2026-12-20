@@ -244,6 +244,8 @@ def grpo_config_kwargs(cfg: RunConfig, out_dir: str) -> dict:
         "mask_truncated_completions": False,  # truncation is scored as invalid instead
         "fp16": True,
         "bf16": False,
+        "gradient_checkpointing": True,  # see load_policy: activations do not fit a T4
+        "gradient_checkpointing_kwargs": {"use_reentrant": False},
         "logging_steps": 1,
         "save_strategy": "steps",
         "save_steps": cfg.save_every,
@@ -296,6 +298,11 @@ def load_policy(cfg: RunConfig):
 
     tok = AutoTokenizer.from_pretrained(cfg.model, padding_side="left")
     model = AutoModelForCausalLM.from_pretrained(cfg.model, torch_dtype=torch.float16)
+    # Recompute each layer in the backward pass instead of storing its activations: 8 prompts
+    # of ~800 tokens would otherwise need ~13 GB of activations on a 15 GB T4.
+    # The library switches the KV cache off for training steps only, so generation stays fast.
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+    model.enable_input_require_grads()
     lora = LoraConfig(
         r=cfg.lora_r,
         lora_alpha=cfg.lora_alpha,
