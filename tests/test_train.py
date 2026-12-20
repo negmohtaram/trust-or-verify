@@ -159,6 +159,7 @@ def test_trainer_config_follows_the_design():
     assert diff == {"max_completion_length"}
     assert grpo_config_kwargs(RunConfig(reward="shuffled"), "o") == tok
     assert "push_to_hub" not in tok
+    assert tok["save_total_limit"] is None and tok["save_steps"] == 25  # all 8 kept
 
 
 @dataclass
