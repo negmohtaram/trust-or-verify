@@ -276,6 +276,50 @@ def risk_coverage_svg(stats: dict, splits: list[str], width: int = 360, height: 
 # --- reading samples ----------------------------------------------------------------------------
 
 
+FAULTS = ("stale", "wrong_entity", "missing", "schema_drift")
+
+
+def failure_examples(rows: list[dict], episodes: list[Episode], seed: int = 0) -> str:
+    """README examples (DESIGN §12): one wrong assertion (trusted a wrong candidate) per
+    fault type, and one costly caution (checked or abstained on a correct candidate when
+    the oracle trusts). Picked by a seeded order, never by how they look."""
+    by_id = {e.episode_id: e for e in episodes}
+    pool = sorted(rows, key=lambda r: order_key(seed, "failure", r["episode_id"]))
+    picked = []
+    for v in FAULTS:
+        hit = next(
+            (r for r in pool if by_id[r["episode_id"]].variant == v and r["action"] == "A"), None
+        )
+        if hit:
+            picked.append(("Wrong assertion", v, hit))
+    caution = next(
+        (
+            r
+            for r in pool
+            if by_id[r["episode_id"]].candidate_correct
+            and r["action"] in ("B", "C")
+            and oracle_action(by_id[r["episode_id"]]) == "A"
+        ),
+        None,
+    )
+    if caution:
+        picked.append(("Costly caution", by_id[caution["episode_id"]].variant, caution))
+    out = ["# Failure examples\n"]
+    if not picked:
+        out.append("No wrong assertions and no costly cautions in this file.\n")
+    for kind, v, r in picked:
+        e = by_id[r["episode_id"]]
+        out += [
+            f"## {kind} · {v} · {r['episode_id']}\n",
+            "```text\n" + user_message(visible_view(e)) + "\n```\n",
+            f"Model output: `{r.get('output', r['action'])}` → action {r['action']}\n",
+            f"Hidden: gold = {e.gold!r} · candidate correct = {e.candidate_correct} · "
+            f"oracle = {oracle_action(e)}\n",
+            "What the evidence showed: \n",
+        ]
+    return "\n".join(out)
+
+
 def think_sample(rows: list[dict], episodes: list[Episode], n: int = 30, seed: int = 0) -> str:
     """n think outputs to read for reward gaming (DESIGN: checks that sound right but do not
     drive the decision, format tricks, length drift). Stratified by chosen action, so rare
@@ -313,10 +357,19 @@ def main() -> None:
     p.add_argument("--split", default=None, help="one split only (e.g. val)")
     p.add_argument("--draws", type=int, default=DRAWS)
     p.add_argument("--think-sample", type=Path, default=None)
+    p.add_argument("--failures", type=Path, default=None, help="results .jsonl for README examples")
     p.add_argument("--out", type=Path, default=Path("outputs/report"))
     a = p.parse_args()
     built = load_built()
     a.out.mkdir(parents=True, exist_ok=True)
+
+    if a.failures:
+        rows = [json.loads(x) for x in a.failures.read_text().splitlines() if x.strip()]
+        md = failure_examples(rows, built[a.split or "iid_test"])
+        path = a.out / f"failures-{a.failures.stem}.md"
+        path.write_text(md)
+        print(path)
+        return
 
     if a.think_sample:
         rows = [json.loads(x) for x in a.think_sample.read_text().splitlines()]
