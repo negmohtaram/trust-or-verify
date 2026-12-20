@@ -203,6 +203,9 @@ def main() -> None:
     p.add_argument("--name", default=None, help="file name for the results (default: derived)")
     p.add_argument("--sweep", action="store_true", help="cost-sweep variants (iid_test)")
     p.add_argument("--limit", type=int, default=0)
+    p.add_argument(
+        "--samples", type=int, default=0, help="k temperature-1 samples per episode (secondary)"
+    )
     p.add_argument("--out", type=Path, default=Path("outputs/eval"))
     a = p.parse_args()
 
@@ -213,6 +216,15 @@ def main() -> None:
     ref = a.adapter or f"prompt:{a.arm}:{a.prompt}:{a.shots}"
     check_frozen(a.method, a.split, ref)
     name = a.name or result_name(a.method, a.arm, a.prompt, a.shots, a.adapter, a.sweep)
+    if a.samples:
+        if a.method not in ("prompt", "adapter") or a.sweep:
+            raise SystemExit("--samples is for prompt and adapter policies, without --sweep")
+        name += f"-sampled{a.samples}"
+        rows, summary = run_sampled(a, episodes, built, seed)
+        summary = {"name": name, "split": a.split, "ref": ref, **summary}
+        write(a.out / a.split, name, rows, summary)
+        print(json.dumps(summary["metrics"], indent=1))
+        return
     rows_extra, think_tokens, extra = None, None, {}
 
     if a.method not in LLM_METHODS:
@@ -242,6 +254,35 @@ def main() -> None:
     summary.update(extra)
     write(a.out / a.split, name, rows, summary)
     print(json.dumps(summary["metrics"], indent=1))
+
+
+def run_sampled(a, episodes, built, seed):
+    """k temperature-1 samples per episode (DESIGN §8.3, secondary column). Each sample is
+    seeded by (episode, k). Metrics pool all k x n decisions."""
+    from trustrl.prompt_eval import choose_shots, hf_model_fn, run
+
+    shots = choose_shots(built["train"], a.arm, a.shots, seed) if a.shots else ()
+    fn, _ = hf_model_fn(model_name=a.model, adapter=a.adapter)
+    per_sample = [
+        [r["action"] for r in run(fn, episodes, a.arm, a.prompt == "strong", shots, sample=k)[0]]
+        for k in range(a.samples)
+    ]
+    rows = [
+        {"episode_id": e.episode_id, "ticket": e.ticket, "actions": [s[i] for s in per_sample]}
+        for i, e in enumerate(episodes)
+    ]
+    return rows, sampled_summary(rows, episodes)
+
+
+def sampled_summary(rows: list[dict], episodes: list[Episode]) -> dict:
+    k = len(rows[0]["actions"])
+    flat = [r["actions"][j] for r in rows for j in range(k)]
+    agree = sum(len(set(r["actions"])) == 1 for r in rows) / len(rows)
+    return {
+        "samples": k,
+        "metrics": full_metrics(flat, [e for e in episodes for _ in range(k)]),
+        "all_samples_agree": round(agree, 3),
+    }
 
 
 def backbone_root(a) -> str | None:

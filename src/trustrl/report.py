@@ -54,7 +54,7 @@ def load_rows(split: str, root: Path = EVAL) -> dict[str, dict[str, str | None]]
     """method name -> {episode_id: action} for every results file of a split (no sweeps)."""
     out = {}
     for f in sorted((root / split).glob("*.jsonl")):
-        if f.stem.endswith("-sweep"):
+        if f.stem.endswith("-sweep") or "-sampled" in f.stem:
             continue
         out[f.stem] = {
             r["episode_id"]: r["action"] for r in map(json.loads, f.read_text().splitlines())
@@ -191,6 +191,25 @@ def sweep_report(splits, built, draws: int = DRAWS, root: Path = EVAL) -> dict:
     return out
 
 
+def sampled_table(split: str, episodes: list[Episode], draws: int = DRAWS, root=EVAL) -> str:
+    """Secondary column: utility averaged over each episode's temperature-1 samples."""
+    lines = []
+    for f in sorted((root / split).glob("*-sampled*.jsonl")):
+        rows = [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
+        k = len(rows[0]["actions"])
+        per = [
+            utilities({r["episode_id"]: r["actions"][j] for r in rows}, episodes) for j in range(k)
+        ]
+        util = {i: sum(u[i] for u in per) / k for i in per[0]}
+        mean, lo, hi = bootstrap_mean(util, episodes, draws)
+        lines.append(f"| {_label(f.stem.rsplit('-sampled', 1)[0])} | {k} | "
+                     f"{mean:.3f} [{lo:.3f}, {hi:.3f}] |")  # fmt: skip
+    if not lines:
+        return ""
+    head = "| Method | Samples | Sampled utility, T = 1 [95% CI] |\n|---|---|---|\n"
+    return head + "\n".join(lines) + "\n"
+
+
 def blind_audit(
     rows: dict[str, dict], episodes: list[Episode], n: int = 50, seed: int = 0
 ) -> tuple[str, dict]:
@@ -323,6 +342,9 @@ def main() -> None:
     (a.out / f"contrasts-{tag}.json").write_text(json.dumps(pairs, indent=1) + "\n")
     (a.out / f"hypotheses-{tag}.md").write_text(contrasts_md(pairs))
     (a.out / f"breakdowns-{tag}.md").write_text("\n".join(bd))
+    sampled = [sampled_table(s, built[s], a.draws) for s in split_rows]
+    if any(sampled):
+        (a.out / f"sampled-{tag}.md").write_text("\n".join(x for x in sampled if x))
     sweeps = sweep_report(splits, built, a.draws)
     if sweeps:
         (a.out / f"sweep-{tag}.json").write_text(json.dumps(sweeps, indent=1) + "\n")

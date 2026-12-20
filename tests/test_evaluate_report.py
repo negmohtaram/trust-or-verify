@@ -185,3 +185,43 @@ def test_result_names_match_the_report_labels():
         "grpo-think-correct-s17-checkpoint-50-sweep"
     )
     assert result_name("router", "token", "strong", 0, None, False) == "router"
+
+
+def test_sampling_is_seeded_per_episode_and_matches_training():
+    from trustrl.prompt_eval import sample_seed, sampling_kwargs
+
+    assert sampling_kwargs(None) == {"do_sample": False}
+    kw = sampling_kwargs(7)
+    assert kw["do_sample"] and kw["temperature"] == 1.0 and kw["top_p"] == 1.0
+    assert kw["top_k"] == 0
+    assert sample_seed("val-Q1-1", 0) == sample_seed("val-Q1-1", 0)
+    assert len({sample_seed("val-Q1-1", k) for k in range(4)}) == 4
+
+
+def test_sampled_rows_summary_and_report_column(built, tmp_path):  # noqa: F811
+    import json as _json
+
+    from trustrl.evaluate import sampled_summary, write
+    from trustrl.prompt_eval import run
+    from trustrl.report import load_rows, sampled_table
+
+    val = built["val"][:40]
+
+    def fake(messages, arm, seed=None):  # token arm, A/B/C ids picked by the seed
+        return [32, 33, 34][(seed or 0) % 3], False
+
+    per = [[r["action"] for r in run(fake, val, "token", True, sample=k)[0]] for k in range(4)]
+    rows = [
+        {"episode_id": e.episode_id, "ticket": e.ticket, "actions": [p[i] for p in per]}
+        for i, e in enumerate(val)
+    ]
+    assert all(len(r["actions"]) == 4 for r in rows)
+    summ = sampled_summary(rows, val)
+    assert summ["samples"] == 4 and summ["metrics"]["n"] == 160
+    out = tmp_path / "eval"
+    write(out / "val", "prompt-token-strong-sampled4", rows, summ)
+    write(out / "val", "always_B", [{"episode_id": e.episode_id, "action": "B"} for e in val], {})
+    assert set(load_rows("val", out)) == {"always_B"}  # sampled files stay out of the table
+    md = sampled_table("val", val, draws=100, root=out)
+    assert "Strong prompt, token" in md and "| 4 |" in md
+    assert _json.loads((out / "val" / "prompt-token-strong-sampled4.summary.json").read_text())
