@@ -17,6 +17,7 @@ model; one update per rollout batch; checkpoints every 25 steps; rewards divided
 import argparse
 import json
 import platform
+import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
@@ -386,7 +387,7 @@ def train(cfg: RunConfig, resume: bool = False, stop_at: int | None = None) -> P
 
     class JsonlLog(TrainerCallback):
         def on_log(self, args, state, control, logs=None, **kw):
-            line = {"step": state.global_step, **(logs or {})}
+            line = {"step": state.global_step, "time": round(time.time(), 2), **(logs or {})}
             if torch.cuda.is_available():
                 line["peak_mem_gb"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
             with open(out / "trainer_log.jsonl", "a") as f:
