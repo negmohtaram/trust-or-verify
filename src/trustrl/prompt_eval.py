@@ -63,11 +63,27 @@ def run(
     return rows, evaluate(actions, episodes)
 
 
-def load_model(model_name: str = MODEL, adapter: str | None = None):
+def base_model_for(adapter: str | None, model_name: str | None = None) -> str:
+    """The backbone to load: the one asked for, else the one the adapter was trained on
+    (PEFT records it in adapter_config.json; for the think arm that is the warm-started
+    model), else the default model."""
+    if model_name:
+        return model_name
+    if adapter:
+        cfg = Path(adapter) / "adapter_config.json"
+        if cfg.exists():
+            base = json.loads(cfg.read_text()).get("base_model_name_or_path")
+            if base:
+                return base
+    return MODEL
+
+
+def load_model(model_name: str | None = None, adapter: str | None = None):
     """FP16 model on the GPU, with a trained LoRA adapter on top if one is given."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
+    model_name = base_model_for(adapter, model_name)
     tok = AutoTokenizer.from_pretrained(model_name, padding_side="left")
     model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch.float16)
     if adapter:
@@ -78,7 +94,7 @@ def load_model(model_name: str = MODEL, adapter: str | None = None):
     return model, tok
 
 
-def hf_model_fn(model_name: str = MODEL, adapter: str | None = None):
+def hf_model_fn(model_name: str | None = None, adapter: str | None = None):
     """Load the model once and return (model_fn, tokenizer). Imports torch lazily."""
     import torch
 

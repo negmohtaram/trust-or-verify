@@ -199,6 +199,7 @@ def main() -> None:
     p.add_argument("--prompt", choices=("base", "strong"), default="strong")
     p.add_argument("--shots", type=int, default=0)
     p.add_argument("--adapter", default=None)
+    p.add_argument("--model", default=None, help="backbone (default: the adapter's, else Qwen)")
     p.add_argument("--name", default=None, help="file name for the results (default: derived)")
     p.add_argument("--sweep", action="store_true", help="cost-sweep variants (iid_test)")
     p.add_argument("--limit", type=int, default=0)
@@ -217,7 +218,7 @@ def main() -> None:
     if a.method not in LLM_METHODS:
         actions = cheap_actions(a.method, episodes, built)
     elif a.method == "estimator":
-        actions, rows_extra, extra = run_estimator(a.adapter, episodes, built)
+        actions, rows_extra, extra = run_estimator(a.adapter, episodes, built, a.model)
     else:
         actions, rows_extra, think_tokens = run_policy(a, episodes, built, seed)
 
@@ -232,6 +233,7 @@ def main() -> None:
         "name": name,
         "split": a.split,
         "ref": ref,
+        "model": a.model,
         **summarize(actions, episodes, think_tokens),
     }
     if a.sweep:
@@ -246,7 +248,7 @@ def run_policy(a, episodes, built, seed):
     from trustrl.prompt_eval import choose_shots, hf_model_fn, run
 
     shots = choose_shots(built["train"], a.arm, a.shots, seed) if a.shots else ()
-    fn, tok = hf_model_fn(adapter=a.adapter)
+    fn, tok = hf_model_fn(model_name=a.model, adapter=a.adapter)
     strong = a.prompt == "strong"
     rows, _ = run(fn, episodes, a.arm, strong, shots)
     think_tokens = None
@@ -256,13 +258,13 @@ def run_policy(a, episodes, built, seed):
     return [r["action"] for r in rows], extra, think_tokens
 
 
-def run_estimator(adapter, episodes, built):
+def run_estimator(adapter, episodes, built, model_name=None):
     """p from the Yes/No gap, Platt-calibrated on validation, then the Bayes rule."""
     from trustrl.baselines import _sigmoid, fit_platt
     from trustrl.learners import calibration_report, estimator_actions, estimator_logit_gaps
     from trustrl.prompt_eval import load_model
 
-    model, tok = load_model(adapter=adapter)
+    model, tok = load_model(model_name, adapter)
     z_val = estimator_logit_gaps(model, tok, built["val"])
     a_, b_ = fit_platt(z_val, [int(e.candidate_correct) for e in built["val"]])
     z = estimator_logit_gaps(model, tok, episodes)
