@@ -28,6 +28,8 @@ ORDER = [
     ("always_A", "Always trust"),
     ("always_B", "Always verify"),
     ("always_C", "Always abstain"),
+    ("prompt-token-base", "Base prompt, token"),
+    ("prompt-think-base", "Base prompt, think"),
     ("prompt-token-strong", "Strong prompt, token"),
     ("prompt-think-strong", "Strong prompt, think"),
     ("router", "Risk router + Bayes rule"),

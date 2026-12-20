@@ -50,6 +50,57 @@
    "n": 300
   }
  },
+ "prompt-token-base": {
+  "val": {
+   "utility": 0.0653,
+   "ci": [
+    0.0053,
+    0.1228
+   ],
+   "coverage": 0.641,
+   "wrong_assertion_rate": 0.0,
+   "verify_rate": 0.99,
+   "abstain_rate": 0.01,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.522,
+   "error_among_published": null,
+   "n": 300
+  }
+ },
+ "prompt-token-strong": {
+  "val": {
+   "utility": 0.0654,
+   "ci": [
+    0.0053,
+    0.1231
+   ],
+   "coverage": 0.638,
+   "wrong_assertion_rate": 0.0,
+   "verify_rate": 0.987,
+   "abstain_rate": 0.013,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.519,
+   "error_among_published": null,
+   "n": 300
+  }
+ },
+ "prompt-token-strong-4shot": {
+  "val": {
+   "utility": 0.0819,
+   "ci": [
+    0.012,
+    0.1487
+   ],
+   "coverage": 0.575,
+   "wrong_assertion_rate": 0.01,
+   "verify_rate": 0.747,
+   "abstain_rate": 0.21,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.389,
+   "error_among_published": 0.231,
+   "n": 300
+  }
+ },
  "router": {
   "val": {
    "utility": 0.6859,
