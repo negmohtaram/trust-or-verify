@@ -217,6 +217,10 @@ class TrustReward:
 # --- trainer config -----------------------------------------------------------------------------
 
 
+def warmup_steps(cfg: RunConfig) -> int:
+    return round(cfg.warmup_ratio * cfg.steps)
+
+
 def grpo_config_kwargs(cfg: RunConfig, out_dir: str) -> dict:
     """GRPOConfig arguments from DESIGN §6. Kept as a plain dict so it is tested on CPU."""
     kw = {
@@ -224,7 +228,8 @@ def grpo_config_kwargs(cfg: RunConfig, out_dir: str) -> dict:
         "max_steps": cfg.steps,
         "seed": cfg.seed,
         "learning_rate": cfg.lr,
-        "warmup_ratio": cfg.warmup_ratio,
+        # transformers v5 dropped warmup_ratio; warmup_steps exists in every version
+        "warmup_steps": warmup_steps(cfg),
         "lr_scheduler_type": "linear",
         "max_grad_norm": 1.0,
         "optim": "adamw_torch",
@@ -271,14 +276,17 @@ REQUIRED = ("loss_type", "scale_rewards", "beta", "num_generations", "max_comple
 def fit_to_trl(kw: dict, fields: dict) -> tuple[dict, list[str]]:
     """Adapt the kwargs to the installed GRPOConfig. `fields` maps field name -> type
     annotation (GRPOConfig.__dataclass_fields__). Newer TRL takes scale_rewards as a
-    string ("none"); unknown keys are dropped and reported; missing required keys fail."""
+    string ("none"); unknown keys are dropped and reported; missing required keys fail.
+    A dropped key whose value is None is not reported: None asks for "no limit", and a
+    version without the field has no limit either (newer TRL never cuts prompts)."""
     missing = [k for k in REQUIRED if k not in fields]
     if missing:
         raise RuntimeError(f"installed TRL lacks required GRPOConfig fields: {missing}")
     out, dropped = {}, []
     for k, v in kw.items():
         if k not in fields:
-            dropped.append(k)
+            if v is not None:
+                dropped.append(k)
             continue
         if k == "scale_rewards" and "str" in str(fields[k].type) and v is False:
             v = "none"
@@ -310,6 +318,10 @@ def load_policy(cfg: RunConfig):
         target_modules=list(LORA_TARGETS),
         task_type="CAUSAL_LM",
     )
+    # LoRA A starts random (B starts at zero). Seeding here gives every run of one seed the same
+    # start: a resumed run then matches an uninterrupted one, and the correct and shuffled runs
+    # differ only in their rewards. GRPOTrainer seeds only after the model already exists.
+    torch.manual_seed(cfg.seed)
     model = get_peft_model(model, lora)
     for p in model.parameters():
         if p.requires_grad:
