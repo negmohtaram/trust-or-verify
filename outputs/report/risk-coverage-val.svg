@@ -13,10 +13,16 @@
 <text x="50.0" y="250.0" font-size="9">always_C</text>
 <circle cx="240.1" cy="256.0" r="4" fill="#6b7cff"/>
 <text x="246.1" y="250.0" font-size="9">prompt-token-base</text>
+<circle cx="341.7" cy="67.7" r="4" fill="#6b7cff"/>
+<text x="347.7" y="61.7" font-size="9">prompt-think-base</text>
 <circle cx="239.2" cy="256.0" r="4" fill="#6b7cff"/>
 <text x="245.2" y="250.0" font-size="9">prompt-token-strong</text>
 <circle cx="219.9" cy="249.3" r="4" fill="#6b7cff"/>
 <text x="225.9" y="243.3" font-size="9">prompt-token-strong-4shot</text>
+<circle cx="329.5" cy="92.6" r="4" fill="#6b7cff"/>
+<text x="335.5" y="86.6" font-size="9">prompt-think-strong</text>
+<circle cx="314.2" cy="121.5" r="4" fill="#6b7cff"/>
+<text x="320.2" y="115.5" font-size="9">prompt-think-strong-4shot</text>
 <circle cx="295.8" cy="244.6" r="4" fill="#6b7cff"/>
 <text x="301.8" y="238.6" font-size="9">router</text>
 <circle cx="300.7" cy="256.0" r="4" fill="#6b7cff"/>
