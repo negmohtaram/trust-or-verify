@@ -1,0 +1,93 @@
+{
+ "name": "prompt-think-strong",
+ "split": "val",
+ "ref": "prompt:think:strong:0",
+ "metrics": {
+  "utility": 0.0467,
+  "coverage": 0.933,
+  "wrong_assertion_rate": 0.243,
+  "verify_rate": 0.0,
+  "abstain_rate": 0.067,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.0,
+  "error_among_published": 0.261,
+  "mean_think_tokens": 3.0,
+  "n": 300
+ },
+ "by_variant": {
+  "clean": {
+   "n": 150,
+   "utility": 0.977,
+   "A": 0.98,
+   "B": 0.0,
+   "C": 0.02
+  },
+  "missing": {
+   "n": 22,
+   "utility": -0.6545,
+   "A": 0.273,
+   "B": 0.0,
+   "C": 0.727
+  },
+  "near_miss": {
+   "n": 60,
+   "utility": 1.0,
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0
+  },
+  "stale": {
+   "n": 44,
+   "utility": -2.617,
+   "A": 0.977,
+   "B": 0.0,
+   "C": 0.023
+  },
+  "wrong_entity": {
+   "n": 24,
+   "utility": -2.625,
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 92,
+   "utility": -0.1261,
+   "A": 0.957,
+   "B": 0.0,
+   "C": 0.043
+  },
+  "c=0.5": {
+   "n": 95,
+   "utility": 0.0774,
+   "A": 0.884,
+   "B": 0.0,
+   "C": 0.116
+  },
+  "c=0.9": {
+   "n": 113,
+   "utility": 0.1615,
+   "A": 0.956,
+   "B": 0.0,
+   "C": 0.044
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 141,
+   "utility": 0.4606,
+   "A": 0.95,
+   "B": 0.0,
+   "C": 0.05
+  },
+  "L=4": {
+   "n": 159,
+   "utility": -0.3204,
+   "A": 0.918,
+   "B": 0.0,
+   "C": 0.082
+  }
+ }
+}

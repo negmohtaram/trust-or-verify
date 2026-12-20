@@ -67,6 +67,23 @@
    "n": 300
   }
  },
+ "prompt-think-base": {
+  "val": {
+   "utility": -0.15,
+   "ci": [
+    -0.3217,
+    0.025
+   ],
+   "coverage": 0.973,
+   "wrong_assertion_rate": 0.28,
+   "verify_rate": 0.0,
+   "abstain_rate": 0.0,
+   "invalid_rate": 0.027,
+   "verify_cost": 0.0,
+   "error_among_published": 0.288,
+   "n": 300
+  }
+ },
  "prompt-token-strong": {
   "val": {
    "utility": 0.0654,
@@ -98,6 +115,40 @@
    "invalid_rate": 0.0,
    "verify_cost": 0.389,
    "error_among_published": 0.231,
+   "n": 300
+  }
+ },
+ "prompt-think-strong": {
+  "val": {
+   "utility": 0.0467,
+   "ci": [
+    -0.1182,
+    0.2072
+   ],
+   "coverage": 0.933,
+   "wrong_assertion_rate": 0.243,
+   "verify_rate": 0.0,
+   "abstain_rate": 0.067,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.0,
+   "error_among_published": 0.261,
+   "n": 300
+  }
+ },
+ "prompt-think-strong-4shot": {
+  "val": {
+   "utility": 0.0502,
+   "ci": [
+    -0.1035,
+    0.2042
+   ],
+   "coverage": 0.883,
+   "wrong_assertion_rate": 0.2,
+   "verify_rate": 0.15,
+   "abstain_rate": 0.06,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.106,
+   "error_among_published": 0.253,
    "n": 300
   }
  },

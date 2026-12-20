@@ -30,7 +30,7 @@ This rebuilds every split from the frozen snapshot. `data/episodes_summary.json`
 
 ## Baselines on validation
 
-300 validation episodes, utility per episode with the expected value for verify. The test sets have not been used. Prompted, Qwen2.5-1.5B-Instruct verifies almost everything: whether it trusts tracks correctness only at chance level (AUROC about 0.51), and the only fault it catches is a visibly empty field.
+300 validation episodes, utility per episode with the expected value for verify. The test sets have not been used. Prompted, Qwen2.5-1.5B-Instruct verifies almost everything: whether it trusts tracks correctness only at chance level (AUROC about 0.51), and the only fault it catches is a visibly empty field. Asked to write a check before deciding, it skips the check zero-shot (3 tokens on average). With four worked examples it writes one every time and gets the visible facts right, for example whether the IDs match (291 of 300). It still trusts 36 of 44 stale answers after stating their cache age, so reading the evidence does not turn into acting on it.
 
 | Method | Utility | Wrong assertions | Coverage | Verify cost / episode |
 |---|---:|---:|---:|---:|
@@ -40,7 +40,8 @@ This rebuilds every split from the frozen snapshot. `data/episodes_summary.json`
 | Risk router + Bayes rule | 0.686 | 0.017 | 0.823 | 0.077 |
 | Strong prompt, token, zero-shot | 0.065 | 0 | 0.638 | 0.519 |
 | Strong prompt, token, 4-shot | 0.082 | 0.010 | 0.575 | 0.389 |
-| Strong prompt, think | rerun pending | | | |
+| Strong prompt, think, zero-shot | 0.047 | 0.243 | 0.933 | 0 |
+| Strong prompt, think, 4-shot | 0.050 | 0.200 | 0.883 | 0.106 |
 | Oracle (sees the hidden bit, not deployable) | 0.758 | 0 | 0.839 | 0.057 |
 
 ```bash
@@ -62,13 +63,16 @@ python -m trustrl.toy_bandit
 These run on one T4 in Colab with `pip install -e ".[gpu]"`. Every trained method uses the same prompt stream, LoRA settings and optimiser.
 
 ```bash
-python -m trustrl.train --arm think --reward correct      # GRPO, Dr. GRPO loss
-python -m trustrl.train --arm think --reward shuffled     # information-free control
+python -m trustrl.warmstart --out WS                       # think format warm start (below)
+python -m trustrl.train --arm think --reward correct --model WS   # GRPO, Dr. GRPO loss
+python -m trustrl.train --arm think --reward shuffled --model WS  # information-free control
 python -m trustrl.learners full_info                      # exact expected reward, no sampling
 python -m trustrl.learners estimator                      # P(correct) + Bayes rule
 python -m trustrl.evaluate --method adapter --arm think --adapter RUN/final --split val
 python -m trustrl.report --split val
 ```
+
+The think arm starts from a short supervised warm start, because zero-shot the model writes no check and a think arm trained from it would not think. The warm start uses 256 training prompts. Its target is a check line built from visible fields followed by `Decision:` with no action letter, so it teaches the format and carries no label or reward. The adapter is merged into the backbone, and both think runs start from that model, which is also their KL reference. The token arm does not need it. The warm-started model is evaluated on its own as the think arm's starting point.
 
 Evaluation is greedy, one output per episode, and every method goes through the same parser. Utility is recomputed from the episodes in `report.py`, never read from a results file. Intervals come from a paired bootstrap over tickets, since the two episodes of a ticket share one record. Test splits are refused for trained methods until `outputs/frozen.json` names the checkpoint chosen on validation.
 

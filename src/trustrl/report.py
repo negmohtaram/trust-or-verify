@@ -32,6 +32,7 @@ ORDER = [
     ("prompt-think-base", "Base prompt, think"),
     ("prompt-token-strong", "Strong prompt, token"),
     ("prompt-think-strong", "Strong prompt, think"),
+    ("warmstart", "Think warm start, no RL"),
     ("router", "Risk router + Bayes rule"),
     ("estimator", "Reliability estimator + Bayes rule"),
     ("full_info", "Full-information"),

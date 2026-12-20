@@ -317,6 +317,16 @@ def prompt_token_stats(tok, rows: list[dict]) -> dict:
     return {"p50": n[len(n) // 2], "p99": n[int(0.99 * len(n))], "max": n[-1]}
 
 
+def require_warmstart(model: str) -> None:
+    """The think arm trains from the format warm start (C37); a plain backbone answers
+    zero-shot without any check, so a think run from it would not test thinking."""
+    if not (Path(model) / "warmstart.json").exists():
+        raise SystemExit(
+            f"{model} has no warmstart.json. Run `python -m trustrl.warmstart --out DIR` and "
+            "pass --model DIR, or add --allow-no-warmstart for a smoke test."
+        )
+
+
 def run_record(cfg: RunConfig, extra: dict) -> dict:
     """Versions, model, chat-template hash, data checksums and seeds for one run."""
     import hashlib
@@ -336,6 +346,10 @@ def run_record(cfg: RunConfig, extra: dict) -> dict:
         "python": platform.python_version(),
         "data": data_fingerprint(),
     }
+    ws = Path(cfg.model) / "warmstart.json"
+    if ws.exists():
+        w = json.loads(ws.read_text())
+        rec["warmstart"] = {k: v for k, v in w.items() if k != "losses"}
     tmpl = extra.pop("chat_template", None)
     if tmpl:
         rec["chat_template_sha256"] = hashlib.sha256(tmpl.encode()).hexdigest()[:16]
@@ -423,7 +437,14 @@ def main() -> None:
     p.add_argument("--out", default="outputs/runs")
     p.add_argument("--hub-repo", default=None)
     p.add_argument("--resume", action="store_true")
+    p.add_argument(
+        "--allow-no-warmstart",
+        action="store_true",
+        help="think arm from a backbone without warmstart.json (smoke tests only)",
+    )
     a = p.parse_args()
+    if a.arm == "think" and not a.allow_no_warmstart:
+        require_warmstart(a.model)
     cfg = RunConfig(
         arm=a.arm,
         reward=a.reward,
