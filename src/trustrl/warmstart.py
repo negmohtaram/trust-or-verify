@@ -28,6 +28,7 @@ import math
 from pathlib import Path
 
 from trustrl.faults import Episode, order_key, visible_view
+from trustrl.gpu import require_gpu
 from trustrl.prompts import build_messages, chat_input_ids, visible_check
 
 N_EXAMPLES = 256
@@ -180,6 +181,7 @@ def main() -> None:
     p.add_argument("--epochs", type=int, default=1)
     p.add_argument("--out", type=Path, default=Path("outputs/warmstart"))
     a = p.parse_args()
+    require_gpu()
     print(train_warmstart(a.out, a.model, seed=a.seed, epochs=a.epochs))
 
 

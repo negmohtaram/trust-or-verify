@@ -60,7 +60,7 @@ python -m trustrl.toy_bandit
 
 ## Training and evaluation (GPU)
 
-These run on one T4 in Colab with `pip install -e ".[gpu]"`. Every trained method uses the same prompt stream, LoRA settings and optimiser.
+These run on one T4 in Colab with `pip install -e ".[gpu]"`. Every trained method uses the same prompt stream, LoRA settings and optimiser. Each command that loads the model first checks that CUDA is visible and stops at once if it is not. A Colab runtime can start without a GPU once the free quota runs out.
 
 ```bash
 python -m trustrl.warmstart --out WS                       # think format warm start (below)
