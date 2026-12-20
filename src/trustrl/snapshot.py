@@ -27,6 +27,18 @@ AGENCY_ALIASES = {
     "DOHMH": ("dohmh", "health and mental hygiene", "department of health", "health department"),
 }
 
+# Full names, used when a tool response or a candidate answer names an agency.
+AGENCY_NAMES = {
+    "NYPD": "New York City Police Department",
+    "HPD": "Department of Housing Preservation and Development",
+    "DSNY": "Department of Sanitation",
+    "DOT": "Department of Transportation",
+    "DEP": "Department of Environmental Protection",
+    "DOB": "Department of Buildings",
+    "DPR": "Department of Parks and Recreation",
+    "DOHMH": "Department of Health and Mental Hygiene",
+}
+
 QUESTION_TYPES = ("agency", "status", "closed_date", "problem")
 
 _MOJIBAKE_MARKERS = ("\u00e2", "\u00c2", "\u00c3")  # â Â Ã
