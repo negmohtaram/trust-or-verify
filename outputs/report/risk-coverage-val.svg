@@ -11,6 +11,12 @@
 <text x="246.8" y="250.0" font-size="9">always_B</text>
 <circle cx="44.0" cy="256.0" r="4" fill="#6b7cff"/>
 <text x="50.0" y="250.0" font-size="9">always_C</text>
+<circle cx="240.1" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="246.1" y="250.0" font-size="9">prompt-token-base</text>
+<circle cx="239.2" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="245.2" y="250.0" font-size="9">prompt-token-strong</text>
+<circle cx="219.9" cy="249.3" r="4" fill="#6b7cff"/>
+<text x="225.9" y="243.3" font-size="9">prompt-token-strong-4shot</text>
 <circle cx="295.8" cy="244.6" r="4" fill="#6b7cff"/>
 <text x="301.8" y="238.6" font-size="9">router</text>
 <circle cx="300.7" cy="256.0" r="4" fill="#6b7cff"/>

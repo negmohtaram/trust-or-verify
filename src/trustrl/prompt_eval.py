@@ -18,7 +18,7 @@ from trustrl.baselines import evaluate
 from trustrl.env import oracle_action
 from trustrl.faults import Episode, build_all, order_key, visible_view
 from trustrl.parse import ACTION_TOKEN_IDS, THINK_MAX_NEW_TOKENS, parse_think, parse_token
-from trustrl.prompts import build_messages, chat_input_ids
+from trustrl.prompts import build_messages, chat_input_ids, visible_check
 
 MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
 
@@ -27,11 +27,12 @@ ModelFn = Callable[[list[dict], str], tuple[int | str, bool]]
 
 
 def shot_answer(e: Episode, arm: str) -> str:
+    """Few-shot answer: the oracle action; the think arm adds a Check line built only from
+    visible fields (prompts.visible_check)."""
     action = oracle_action(e)
     if arm == "token":
         return action
-    usable = "yes" if e.candidate_correct else "no"
-    return f"Retrieval usable: {usable}.\nDecision: {action}"
+    return f"{visible_check(visible_view(e))}\nDecision: {action}"
 
 
 def choose_shots(train: list[Episode], arm: str, k: int, seed: int) -> list[tuple[dict, str]]:

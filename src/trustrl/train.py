@@ -308,6 +308,15 @@ def fp16_logits_finite(model, tok, messages: list[dict]) -> bool:
     return bool(torch.isfinite(logits).all())
 
 
+def prompt_token_stats(tok, rows: list[dict]) -> dict:
+    """Measured prompt lengths of the training stream (B40: nothing is truncated, so the
+    lengths are recorded instead of capped)."""
+    from trustrl.prompts import chat_input_ids
+
+    n = sorted(len(chat_input_ids(tok, r["prompt"])) for r in rows)
+    return {"p50": n[len(n) // 2], "p99": n[int(0.99 * len(n))], "max": n[-1]}
+
+
 def run_record(cfg: RunConfig, extra: dict) -> dict:
     """Versions, model, chat-template hash, data checksums and seeds for one run."""
     import hashlib
@@ -377,6 +386,7 @@ def train(cfg: RunConfig, resume: bool = False, stop_at: int | None = None) -> P
             "chat_template": tok.chat_template,
             "fp16_logits_finite": finite,
             "dropped_config_keys": dropped,
+            "prompt_tokens": prompt_token_stats(tok, rows),
             "resumed": resume,
         },
     )

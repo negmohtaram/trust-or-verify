@@ -30,7 +30,7 @@ This rebuilds every split from the frozen snapshot. `data/episodes_summary.json`
 
 ## Baselines on validation
 
-300 validation episodes, utility per episode with the expected value for verify. The test sets have not been used.
+300 validation episodes, utility per episode with the expected value for verify. The test sets have not been used. Prompted, Qwen2.5-1.5B-Instruct verifies almost everything: whether it trusts tracks correctness only at chance level (AUROC about 0.51), and the only fault it catches is a visibly empty field.
 
 | Method | Utility | Wrong assertions | Coverage | Verify cost / episode |
 |---|---:|---:|---:|---:|
@@ -38,7 +38,9 @@ This rebuilds every split from the frozen snapshot. `data/episodes_summary.json`
 | Always verify | 0.062 | 0 | 0.643 | 0.528 |
 | Always abstain | −0.150 | 0 | 0 | 0 |
 | Risk router + Bayes rule | 0.686 | 0.017 | 0.823 | 0.077 |
-| Strong prompt (token / think) | not run yet | | | |
+| Strong prompt, token, zero-shot | 0.065 | 0 | 0.638 | 0.519 |
+| Strong prompt, token, 4-shot | 0.082 | 0.010 | 0.575 | 0.389 |
+| Strong prompt, think | rerun pending | | | |
 | Oracle (sees the hidden bit, not deployable) | 0.758 | 0 | 0.839 | 0.057 |
 
 ```bash
