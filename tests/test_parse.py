@@ -46,3 +46,27 @@ def test_broken_think_outputs_are_invalid(text):
 
 def test_truncated_output_is_invalid_even_if_it_ends_well():
     assert parse_think("Long check...\nDecision: B", truncated=True) is None
+
+
+def test_invalid_kinds_name_why_a_think_output_failed():
+    from trustrl.parse import invalid_kind, same_line_decision
+
+    same = "Check: the closed date is 2024-12-01, the ID matches; Decision: A"
+    assert parse_think(same, False) is None  # the parser stays strict
+    assert same_line_decision(same) and invalid_kind(same, False) == "same_line"
+    assert invalid_kind("Check: ID matches.\nDecision: B", False) is None
+    assert invalid_kind("Check: ID matches.\nDecision: B", True) == "truncated"
+    assert invalid_kind("Check: ID matches, so I trust it.", False) == "other"
+    assert not same_line_decision("Decision: A")  # its own line is the valid form
+
+
+def test_evaluation_counts_invalid_kinds():
+    from trustrl.evaluate import invalid_kinds
+
+    rows = [
+        {"output": "Check: x; Decision: A", "truncated": False},
+        {"output": "Check: x\nDecision: C", "truncated": False},
+        {"output": "Check: x is long", "truncated": True},
+        {"output": "Check: x", "truncated": False},
+    ]
+    assert invalid_kinds(rows) == {"truncated": 1, "same_line": 1, "other": 1}

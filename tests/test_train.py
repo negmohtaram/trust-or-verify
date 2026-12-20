@@ -203,3 +203,14 @@ def test_training_uses_gradient_checkpointing_on_the_t4():
     assert kw["gradient_checkpointing"] is True
     assert kw["gradient_checkpointing_kwargs"] == {"use_reentrant": False}
     assert kw["per_device_train_batch_size"] * kw["gradient_accumulation_steps"] == 32
+
+
+def test_think_log_counts_same_line_decisions(train_eps, tmp_path):
+    rows = prompt_stream(train_eps, RunConfig(steps=2), SEED)[:4]
+    outs = ["Check: ok\nDecision: A", "Check: ok; Decision: A", "Check: ok; Decision: B", "x"]
+    log = tmp_path / "a.jsonl"
+    call(TrustReward(RunConfig(arm="think"), log_path=log), rows, outs)
+    line = json.loads(log.read_text().splitlines()[0])
+    assert line["invalid"] == 0.75 and line["invalid_same_line"] == 0.5
+    call(TrustReward(RunConfig(arm="token"), log_path=log), rows, ["A"] * 4)
+    assert json.loads(log.read_text().splitlines()[1])["invalid_same_line"] is None

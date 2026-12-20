@@ -251,6 +251,8 @@ def main() -> None:
     }
     if a.sweep:
         summary["sweep"] = sweep_contrasts(actions, episodes)
+    if a.arm == "think" and rows_extra and "output" in rows_extra[0]:
+        summary["invalid_kinds"] = invalid_kinds(rows_extra)
     summary.update(extra)
     write(a.out / a.split, name, rows, summary)
     print(json.dumps(summary["metrics"], indent=1))
@@ -293,6 +295,14 @@ def backbone_root(a) -> str | None:
     from trustrl.train import root_model
 
     return root_model(base_model_for(a.adapter, a.model))
+
+
+def invalid_kinds(rows: list[dict]) -> dict:
+    """Counts of truncated, same_line and other invalid think outputs."""
+    from trustrl.parse import invalid_kind
+
+    kinds = [invalid_kind(r["output"], r["truncated"]) for r in rows]
+    return {k: kinds.count(k) for k in ("truncated", "same_line", "other")}
 
 
 def run_policy(a, episodes, built, seed):
