@@ -225,3 +225,18 @@ def test_sampled_rows_summary_and_report_column(built, tmp_path):  # noqa: F811
     md = sampled_table("val", val, draws=100, root=out)
     assert "Strong prompt, token" in md and "| 4 |" in md
     assert _json.loads((out / "val" / "prompt-token-strong-sampled4.summary.json").read_text())
+
+
+def test_failure_examples_pick_one_per_fault_and_a_costly_caution(built):  # noqa: F811
+    from trustrl.report import failure_examples
+
+    val = built["val"]
+    trust = [{"episode_id": e.episode_id, "action": "A", "output": "A"} for e in val]
+    md = failure_examples(trust, val)
+    for v in {e.variant for e in val} - {"clean", "near_miss"}:
+        assert f"Wrong assertion · {v}" in md
+    assert "Costly caution" not in md  # trusting everything never over-checks
+    verify = [{"episode_id": e.episode_id, "action": "B", "output": "B"} for e in val]
+    md = failure_examples(verify, val)
+    assert "Wrong assertion" not in md and md.count("Costly caution") == 1
+    assert failure_examples(verify, val) == md  # seeded, not cherry-picked
