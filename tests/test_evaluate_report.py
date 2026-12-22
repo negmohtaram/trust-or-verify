@@ -240,3 +240,22 @@ def test_failure_examples_pick_one_per_fault_and_a_costly_caution(built):  # noq
     md = failure_examples(verify, val)
     assert "Wrong assertion" not in md and md.count("Costly caution") == 1
     assert failure_examples(verify, val) == md  # seeded, not cherry-picked
+
+
+def test_format_cost_counts_invalid_outputs_as_abstain(built):
+    from trustrl.report import format_cost, format_cost_md
+
+    val = built["val"]
+    clean = {e.episode_id: "C" for e in val}
+    broken = dict(clean)
+    first = val[0].episode_id
+    broken[first] = None
+    items = format_cost({"always_C": clean, "prompt-think-strong": broken}, val, draws=50)
+    assert [d["name"] for d in items] == ["prompt-think-strong"]  # no invalid -> no row
+    d = items[0]
+    assert d["invalid"] == round(1 / len(val), 3)
+    assert d["invalid_as_abstain"] == round(-0.15, 4)
+    # one invalid output costs (-L - 0.25) - (-0.15) = L + 0.10 on that episode
+    assert abs(d["format_cost"] - (val[0].L + 0.10) / len(val)) < 1e-3
+    assert "Format cost on val" in format_cost_md(items, "val")
+    assert format_cost_md([], "val") == ""
