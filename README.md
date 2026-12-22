@@ -6,7 +6,7 @@ A tool can return HTTP 200 and a plausible value that is still wrong. The record
 
 The main method is reinforcement learning with Dr. GRPO and LoRA. It has to beat a calibrated decision rule, a strong prompt, and a supervised reliability estimator that feeds the same decision rule. The score is utility per episode. Wrong assertions and coverage are reported next to it, together with the cost of checks. The test set uses held-out tickets plus one fault type that training never sees.
 
-Status: early work. The data snapshot, the fault injector, the reward, the environment, the output parsers, the cheap baselines and a toy check of the training loss are in place, with tests. No model has been trained yet.
+Status: GRPO training is under way, with checkpoints chosen on validation. The test sets stay unused until one checkpoint is frozen.
 
 ## Reward
 
@@ -60,7 +60,7 @@ python -m trustrl.toy_bandit
 
 ## Training and evaluation (GPU)
 
-These run on one T4 in Colab with `pip install -e ".[gpu]"`. Every trained method uses the same prompt stream, LoRA settings and optimiser. Each command that loads the model first checks that CUDA is visible and stops at once if it is not. A Colab runtime can start without a GPU once the free quota runs out.
+These run on one T4 in Colab with `pip install -e ".[gpu]"`. Every trained method uses the same prompt stream, LoRA settings and optimiser. Each command that loads the model first checks that CUDA is visible and stops at once if it is not.
 
 ```bash
 python -m trustrl.warmstart --out WS                       # think format warm start (below)
