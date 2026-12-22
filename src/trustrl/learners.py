@@ -241,7 +241,21 @@ def estimator_order(train: list[Episode], seed: int, epochs: int) -> list[Episod
     return out
 
 
-def train_estimator(cfg, out: Path, epochs: int = 1, batch: int = 16, lr: float = 1e-4) -> Path:
+def micro_weights(batch_size: int, micro: int) -> list[tuple[int, int, float]]:
+    """(start, end, weight) per micro-batch. Summing each micro-batch's per-example losses
+    times weight = 1/batch_size gives the mean over the whole batch, so accumulating the
+    gradients of the micro-batches is the same update as one pass over the batch."""
+    if micro < 1:
+        raise ValueError("micro must be at least 1")
+    return [(i, min(i + micro, batch_size), 1.0 / batch_size) for i in range(0, batch_size, micro)]
+
+
+def train_estimator(
+    cfg, out: Path, epochs: int = 1, batch: int = 16, lr: float = 1e-4, micro: int = 4
+) -> Path:
+    """One optimiser step per batch of 16 episodes. The forward and backward passes run in
+    micro-batches of 4 with gradient accumulation: 16 prompts padded to the longest tool
+    response did not fit a T4 in one pass (Dec 22, out of memory)."""
     import torch
 
     from trustrl.data import data_seed, load_built
@@ -255,16 +269,23 @@ def train_estimator(cfg, out: Path, epochs: int = 1, batch: int = 16, lr: float 
     steps = math.ceil(len(order) / batch)
     params, opt, sched = _optimiser(model, lr, steps)
     scaler = torch.amp.GradScaler("cuda")
-    log = open(out / "trainer_log.jsonl", "a")
+    log = open(out / "trainer_log.jsonl", "w")  # no resume: a rerun starts a clean log
     for step, eps in enumerate(_batches(order, batch)):
-        target = torch.tensor(
-            [yes if e.candidate_correct else no for e in eps], device=model.device
-        )
-        with torch.autocast("cuda", dtype=torch.float16):
-            logits = last_logits(model, tok, [estimator_messages(visible_view(e)) for e in eps])
-        loss = torch.nn.functional.cross_entropy(logits.float(), target)
         opt.zero_grad()
-        scaler.scale(loss).backward()
+        loss = 0.0
+        for start, end, weight in micro_weights(len(eps), micro):
+            part = eps[start:end]
+            target = torch.tensor(
+                [yes if e.candidate_correct else no for e in part], device=model.device
+            )
+            msgs = [estimator_messages(visible_view(e)) for e in part]
+            with torch.autocast("cuda", dtype=torch.float16):
+                logits = last_logits(model, tok, msgs)
+            part_loss = (
+                torch.nn.functional.cross_entropy(logits.float(), target, reduction="sum") * weight
+            )
+            scaler.scale(part_loss).backward()
+            loss += float(part_loss)
         scaler.unscale_(opt)
         torch.nn.utils.clip_grad_norm_(params, 1.0)
         scaler.step(opt)
@@ -298,6 +319,7 @@ def main() -> None:
     p.add_argument("method", choices=("full_info", "estimator"))
     p.add_argument("--steps", type=int, default=200)
     p.add_argument("--epochs", type=int, default=1)
+    p.add_argument("--micro", type=int, default=4, help="estimator micro-batch (memory only)")
     p.add_argument("--seed", type=int, default=17)
     p.add_argument("--out", default="outputs/runs")
     a = p.parse_args()
@@ -307,7 +329,7 @@ def main() -> None:
     if a.method == "full_info":
         print(train_full_info(cfg, out))
     else:
-        print(train_estimator(cfg, out, epochs=a.epochs))
+        print(train_estimator(cfg, out, epochs=a.epochs, micro=a.micro))
 
 
 if __name__ == "__main__":

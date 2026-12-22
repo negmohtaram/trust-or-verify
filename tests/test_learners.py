@@ -113,3 +113,45 @@ def test_estimator_order_is_a_seeded_permutation_per_epoch(train_eps):
     assert sorted(e.episode_id for e in order[:n]) == sorted(e.episode_id for e in train_eps)
     assert order[:n] != order[n:]
     assert order == estimator_order(train_eps, SEED, epochs=2)
+
+
+def test_micro_batches_cover_the_batch_once_and_average_over_all_of_it():
+    from trustrl.learners import micro_weights
+
+    parts = micro_weights(16, 4)
+    assert [(a, b) for a, b, _ in parts] == [(0, 4), (4, 8), (8, 12), (12, 16)]
+    # per-example losses summed with weight 1/16 = the mean over the batch of 16
+    losses = [0.1 * k for k in range(16)]
+    accumulated = sum(sum(losses[a:b]) * w for a, b, w in parts)
+    assert abs(accumulated - sum(losses) / 16) < 1e-12
+
+
+def test_a_short_last_batch_is_still_a_mean():
+    from trustrl.learners import micro_weights
+
+    parts = micro_weights(6, 4)
+    assert [(a, b) for a, b, _ in parts] == [(0, 4), (4, 6)]
+    assert all(abs(w - 1 / 6) < 1e-12 for _, _, w in parts)
+
+
+def test_micro_must_be_positive():
+    import pytest
+
+    from trustrl.learners import micro_weights
+
+    with pytest.raises(ValueError):
+        micro_weights(16, 0)
+
+
+def test_the_cli_passes_the_micro_batch_to_the_estimator(monkeypatch, tmp_path):
+    import sys
+
+    from trustrl import learners
+
+    seen = {}
+    monkeypatch.setattr(learners, "require_gpu", lambda: "Tesla T4")
+    monkeypatch.setattr(learners, "train_estimator", lambda cfg, out, **kw: seen.update(kw))
+    argv = ["learners", "estimator", "--micro", "2", "--out", str(tmp_path)]
+    monkeypatch.setattr(sys, "argv", argv)
+    learners.main()
+    assert seen == {"epochs": 1, "micro": 2}
