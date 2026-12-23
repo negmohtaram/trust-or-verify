@@ -1,0 +1,15 @@
+{
+ "_rule": "best validation utility per run (select_checkpoint, ties go to the earlier step); chosen Dec 23 2026 before any test split was evaluated",
+ "grpo-token-correct": "/kaggle/working/kaggle-pack/runs/grpo-token-correct-s17/checkpoint-25",
+ "grpo-token-shuffled": "/kaggle/working/runs/grpo-token-shuffled-s17/checkpoint-25",
+ "grpo-think-correct": "/kaggle/working/kaggle-pack/runs/grpo-think-correct-s17/checkpoint-200",
+ "grpo-think-shuffled": "/kaggle/working/kaggle-pack/runs/grpo-think-shuffled-s17/checkpoint-100",
+ "full_info": "/kaggle/working/kaggle-pack/runs/full_info-s17/checkpoint-200",
+ "estimator": "/kaggle/working/kaggle-pack/runs/estimator-s17/final",
+ "prompt-token-base": "prompt:token:base:0",
+ "prompt-token-strong": "prompt:token:strong:0",
+ "prompt-token-strong-4shot": "prompt:token:strong:4",
+ "prompt-think-base": "prompt:think:base:0",
+ "prompt-think-strong-and-warmstart": "prompt:think:strong:0",
+ "prompt-think-strong-4shot": "prompt:think:strong:4"
+}
