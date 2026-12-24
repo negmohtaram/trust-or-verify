@@ -1,0 +1,174 @@
+{
+ "n_sources": 353,
+ "router": {
+  "mean_p": {
+   "clean:asked:kept": 0.968,
+   "clean:asked:blank": 0.74,
+   "clean:other:kept": 0.057,
+   "clean:other:blank": 0.177,
+   "clean:none:kept": 0.057,
+   "drift:asked:kept": 0.164,
+   "drift:asked:blank": 0.732,
+   "drift:other:kept": 0.832,
+   "drift:other:blank": 0.177,
+   "drift:none:kept": 0.832
+  },
+  "placement_blank_notes": {
+   "mean": 0.559,
+   "ci95": [
+    0.551,
+    0.566
+   ],
+   "n": 353
+  },
+  "placement_kept_notes": {
+   "mean": 0.092,
+   "ci95": [
+    -0.002,
+    0.186
+   ],
+   "n": 353
+  },
+  "notes_conflict": {
+   "mean": -0.804,
+   "ci95": [
+    -0.848,
+    -0.757
+   ],
+   "n": [
+    183,
+    170
+   ]
+  },
+  "notes_effect_drift_other": {
+   "mean": 0.654,
+   "ci95": [
+    0.608,
+    0.699
+   ],
+   "n": 183
+  },
+  "remove_candidate_agency": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 353
+  }
+ },
+ "router_v2": {
+  "mean_p": {
+   "clean:asked:kept": 0.968,
+   "clean:asked:blank": 0.743,
+   "clean:other:kept": 0.816,
+   "clean:other:blank": 0.033,
+   "clean:none:kept": 0.816,
+   "drift:asked:kept": 0.164,
+   "drift:asked:blank": 0.735,
+   "drift:other:kept": 0.027,
+   "drift:other:blank": 0.033,
+   "drift:none:kept": 0.027
+  },
+  "placement_blank_notes": {
+   "mean": 0.706,
+   "ci95": [
+    0.693,
+    0.718
+   ],
+   "n": 353
+  },
+  "placement_kept_notes": {
+   "mean": 0.144,
+   "ci95": [
+    0.118,
+    0.171
+   ],
+   "n": 353
+  },
+  "notes_conflict": {
+   "mean": -0.804,
+   "ci95": [
+    -0.848,
+    -0.758
+   ],
+   "n": [
+    183,
+    170
+   ]
+  },
+  "notes_effect_drift_other": {
+   "mean": -0.006,
+   "ci95": [
+    -0.02,
+    0.011
+   ],
+   "n": 183
+  },
+  "remove_candidate_agency": {
+   "mean": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "n": 353
+  }
+ },
+ "estimator": {
+  "mean_p": {
+   "clean:asked:kept": 0.893,
+   "clean:asked:blank": 0.74,
+   "clean:other:kept": 0.507,
+   "clean:other:blank": 0.19,
+   "clean:none:kept": 0.196,
+   "drift:asked:kept": 0.257,
+   "drift:asked:blank": 0.553,
+   "drift:other:kept": 0.055,
+   "drift:other:blank": 0.083,
+   "drift:none:kept": 0.016
+  },
+  "placement_blank_notes": {
+   "mean": 0.509,
+   "ci95": [
+    0.491,
+    0.526
+   ],
+   "n": 353
+  },
+  "placement_kept_notes": {
+   "mean": 0.291,
+   "ci95": [
+    0.267,
+    0.315
+   ],
+   "n": 353
+  },
+  "notes_conflict": {
+   "mean": -0.636,
+   "ci95": [
+    -0.681,
+    -0.589
+   ],
+   "n": [
+    183,
+    170
+   ]
+  },
+  "notes_effect_drift_other": {
+   "mean": -0.029,
+   "ci95": [
+    -0.041,
+    -0.015
+   ],
+   "n": 183
+  },
+  "remove_candidate_agency": {
+   "mean": -0.17,
+   "ci95": [
+    -0.189,
+    -0.151
+   ],
+   "n": 353
+  }
+ }
+}

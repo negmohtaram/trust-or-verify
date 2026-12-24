@@ -101,6 +101,23 @@
    "n": 1200
   }
  },
+ "estimator-s17": {
+  "confirm_test": {
+   "utility": 0.4727,
+   "ci": [
+    0.4144,
+    0.5295
+   ],
+   "coverage": 0.868,
+   "wrong_assertion_rate": 0.083,
+   "verify_rate": 0.278,
+   "abstain_rate": 0.087,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.081,
+   "error_among_published": 0.13,
+   "n": 1200
+  }
+ },
  "oracle": {
   "confirm_test": {
    "utility": 0.7559,
