@@ -95,6 +95,38 @@
    "n": 600
   }
  },
+ "costs_only": {
+  "iid_test": {
+   "utility": 0.3419,
+   "ci": [
+    0.3012,
+    0.3815
+   ],
+   "coverage": 0.729,
+   "wrong_assertion_rate": 0.091,
+   "verify_rate": 0.51,
+   "abstain_rate": 0.189,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.164,
+   "error_among_published": 0.303,
+   "n": 800
+  },
+  "heldout_test": {
+   "utility": 0.3544,
+   "ci": [
+    0.3095,
+    0.4006
+   ],
+   "coverage": 0.751,
+   "wrong_assertion_rate": 0.095,
+   "verify_rate": 0.528,
+   "abstain_rate": 0.167,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.17,
+   "error_among_published": 0.311,
+   "n": 600
+  }
+ },
  "prompt-token-base": {
   "iid_test": {
    "utility": 0.1183,

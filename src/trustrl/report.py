@@ -35,6 +35,7 @@ ORDER = [
     ("always_A", "Always trust"),
     ("always_B", "Always verify"),
     ("always_C", "Always abstain"),
+    ("costs_only", "Best action per cost cell, no reading"),
     ("prompt-token-base", "Base prompt, token"),
     ("prompt-think-base", "Base prompt, think"),
     ("prompt-token-strong", "Strong prompt, token"),
@@ -320,7 +321,7 @@ def risk_coverage_svg(stats: dict, splits: list[str], width: int = 360, height: 
 
 def method_group(name: str) -> str:
     """Colour group of a method in the figures."""
-    if name.startswith("always_"):
+    if name.startswith(("always_", "costs_only")):
         return "constant"
     if name.startswith(("prompt-", "warmstart")):
         return "prompt"
