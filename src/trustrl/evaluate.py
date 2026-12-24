@@ -24,7 +24,7 @@ from trustrl.faults import Episode, order_key
 from trustrl.gpu import require_gpu
 from trustrl.reward import ACTIONS
 
-TEST_SPLITS = ("iid_test", "heldout_test", "confirm_test")
+TEST_SPLITS = ("iid_test", "heldout_test", "confirm_test", "cue_test")
 FROZEN = Path("outputs/frozen.json")
 LLM_METHODS = ("prompt", "adapter", "estimator")
 
@@ -189,6 +189,7 @@ def write(out: Path, name: str, rows: list[dict], summary: dict) -> None:
 
 
 def main() -> None:
+    from trustrl.cuetest import CUE_SPLIT, build_cue
     from trustrl.data import CONFIRM_SPLIT, data_seed, load_built, load_confirm
 
     p = argparse.ArgumentParser(description="Evaluate one method on one split.")
@@ -226,6 +227,8 @@ def main() -> None:
     built, seed = load_built(), data_seed()
     if a.split == CONFIRM_SPLIT:
         built = {**built, CONFIRM_SPLIT: load_confirm()}
+    if a.split == CUE_SPLIT:
+        built = {**built, CUE_SPLIT: build_cue(load_confirm())}
     episodes = built[a.split][: a.limit or None]
     if a.sweep:
         episodes = sweep_set(episodes, a.arm, seed)
