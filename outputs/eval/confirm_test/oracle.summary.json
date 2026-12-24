@@ -1,0 +1,80 @@
+{
+ "name": "oracle",
+ "split": "confirm_test",
+ "ref": "prompt:token:strong:0",
+ "model": null,
+ "backbone_root": null,
+ "metrics": {
+  "utility": 0.7559,
+  "coverage": 0.848,
+  "wrong_assertion_rate": 0.0,
+  "verify_rate": 0.193,
+  "abstain_rate": 0.107,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.069,
+  "error_among_published": 0.0,
+  "n": 1200
+ },
+ "by_variant": {
+  "clean": {
+   "n": 600,
+   "utility": 1.0,
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0
+  },
+  "near_miss": {
+   "n": 240,
+   "utility": 1.0,
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0
+  },
+  "schema_drift": {
+   "n": 360,
+   "utility": 0.1865,
+   "A": 0.0,
+   "B": 0.642,
+   "C": 0.358
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 408,
+   "utility": 0.8508,
+   "A": 0.706,
+   "B": 0.294,
+   "C": 0.0
+  },
+  "c=0.5": {
+   "n": 400,
+   "utility": 0.7585,
+   "A": 0.715,
+   "B": 0.182,
+   "C": 0.102
+  },
+  "c=0.9": {
+   "n": 392,
+   "utility": 0.6546,
+   "A": 0.679,
+   "B": 0.097,
+   "C": 0.224
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 581,
+   "utility": 0.7545,
+   "A": 0.701,
+   "B": 0.189,
+   "C": 0.11
+  },
+  "L=4": {
+   "n": 619,
+   "utility": 0.7573,
+   "A": 0.7,
+   "B": 0.195,
+   "C": 0.105
+  }
+ }
+}

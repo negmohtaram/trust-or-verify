@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="300" font-family="sans-serif">
+<g transform="translate(0,0)">
+<text x="180.0" y="16" text-anchor="middle" font-size="13">confirm_test</text>
+<line x1="44" y1="256" x2="350" y2="256" stroke="#888"/>
+<line x1="44" y1="24" x2="44" y2="256" stroke="#888"/>
+<text x="202.0" y="290" text-anchor="middle" font-size="11">coverage</text>
+<text x="12" y="150.0" font-size="11" transform="rotate(-90 12 150.0)" text-anchor="middle">wrong assertions</text>
+<circle cx="350.0" cy="54.3" r="4" fill="#6b7cff"/>
+<text x="356.0" y="48.3" font-size="9">always_A</text>
+<circle cx="246.0" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="252.0" y="250.0" font-size="9">always_B</text>
+<circle cx="44.0" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="50.0" y="250.0" font-size="9">always_C</text>
+<circle cx="269.5" cy="186.1" r="4" fill="#6b7cff"/>
+<text x="275.5" y="180.1" font-size="9">costs_only</text>
+<circle cx="320.6" cy="147.1" r="4" fill="#6b7cff"/>
+<text x="326.6" y="141.1" font-size="9">router</text>
+<circle cx="293.7" cy="252.6" r="4" fill="#6b7cff"/>
+<text x="299.7" y="246.6" font-size="9">router_v2</text>
+<circle cx="303.5" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="309.5" y="250.0" font-size="9">oracle</text>
+</g>
+</svg>

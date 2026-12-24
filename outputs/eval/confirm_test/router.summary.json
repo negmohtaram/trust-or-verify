@@ -1,0 +1,80 @@
+{
+ "name": "router",
+ "split": "confirm_test",
+ "ref": "prompt:token:strong:0",
+ "model": null,
+ "backbone_root": null,
+ "metrics": {
+  "utility": 0.3034,
+  "coverage": 0.904,
+  "wrong_assertion_rate": 0.162,
+  "verify_rate": 0.187,
+  "abstain_rate": 0.062,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.06,
+  "error_among_published": 0.215,
+  "n": 1200
+ },
+ "by_variant": {
+  "clean": {
+   "n": 600,
+   "utility": 0.9162,
+   "A": 0.858,
+   "B": 0.118,
+   "C": 0.023
+  },
+  "near_miss": {
+   "n": 240,
+   "utility": 0.8642,
+   "A": 0.804,
+   "B": 0.133,
+   "C": 0.062
+  },
+  "schema_drift": {
+   "n": 360,
+   "utility": -1.0918,
+   "A": 0.539,
+   "B": 0.336,
+   "C": 0.125
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 408,
+   "utility": 0.4151,
+   "A": 0.696,
+   "B": 0.304,
+   "C": 0.0
+  },
+  "c=0.5": {
+   "n": 400,
+   "utility": 0.353,
+   "A": 0.728,
+   "B": 0.188,
+   "C": 0.085
+  },
+  "c=0.9": {
+   "n": 392,
+   "utility": 0.1365,
+   "A": 0.834,
+   "B": 0.064,
+   "C": 0.102
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 581,
+   "utility": 0.4915,
+   "A": 0.814,
+   "B": 0.146,
+   "C": 0.04
+  },
+  "L=4": {
+   "n": 619,
+   "utility": 0.1268,
+   "A": 0.693,
+   "B": 0.225,
+   "C": 0.082
+  }
+ }
+}
