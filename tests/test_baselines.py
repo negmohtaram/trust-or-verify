@@ -5,6 +5,7 @@ import pytest
 from tests.test_faults import SEED, synthetic_records
 from trustrl.baselines import (
     FEATURE_NAMES,
+    V2_DROPPED,
     RiskRouter,
     costs_only_actions,
     costs_only_table,
@@ -126,3 +127,21 @@ def test_costs_only_reads_nothing_but_the_costs_and_beats_constants(built):
         assert a == table[(e.c, e.L, e.q)]
     u = evaluate(acts, val)["utility"]
     assert u > max(evaluate([a] * len(val), val)["utility"] for a in "ABC")
+
+
+def test_router_v2_sees_the_same_features_on_training_episodes(built):
+    pairs = pair_counts_from(built["train"])
+    for e in built["train"]:
+        v1 = router_features(visible_view(e), pairs)
+        v2 = router_features(visible_view(e), pairs, candidate_text=True)
+        assert v1 == v2  # the candidate is read from the shown field in every training episode
+
+
+def test_router_v2_drops_the_feature_that_always_fires_with_the_mismatch(built):
+    pairs = pair_counts_from(built["train"])
+    i = FEATURE_NAMES.index("candidate_not_in_field")
+    for e in built["train"]:
+        x = router_features(visible_view(e), pairs)
+        assert x[V2_DROPPED] == x[i]
+    r2 = RiskRouter(built["train"], version=2)
+    assert len(r2.w) == len(FEATURE_NAMES) - 1

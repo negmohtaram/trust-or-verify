@@ -1,0 +1,121 @@
+{
+ "always_A": {
+  "confirm_test": {
+   "utility": -0.065,
+   "ci": [
+    -0.1483,
+    0.0192
+   ],
+   "coverage": 1.0,
+   "wrong_assertion_rate": 0.3,
+   "verify_rate": 0.0,
+   "abstain_rate": 0.0,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.0,
+   "error_among_published": 0.3,
+   "n": 1200
+  }
+ },
+ "always_B": {
+  "confirm_test": {
+   "utility": 0.1141,
+   "ci": [
+    0.0872,
+    0.1409
+   ],
+   "coverage": 0.66,
+   "wrong_assertion_rate": 0.0,
+   "verify_rate": 1.0,
+   "abstain_rate": 0.0,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.495,
+   "error_among_published": null,
+   "n": 1200
+  }
+ },
+ "always_C": {
+  "confirm_test": {
+   "utility": -0.15,
+   "ci": [
+    -0.15,
+    -0.15
+   ],
+   "coverage": 0.0,
+   "wrong_assertion_rate": 0.0,
+   "verify_rate": 0.0,
+   "abstain_rate": 1.0,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.0,
+   "error_among_published": null,
+   "n": 1200
+  }
+ },
+ "costs_only": {
+  "confirm_test": {
+   "utility": 0.3331,
+   "ci": [
+    0.2986,
+    0.3668
+   ],
+   "coverage": 0.737,
+   "wrong_assertion_rate": 0.104,
+   "verify_rate": 0.502,
+   "abstain_rate": 0.173,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.156,
+   "error_among_published": 0.321,
+   "n": 1200
+  }
+ },
+ "router": {
+  "confirm_test": {
+   "utility": 0.3034,
+   "ci": [
+    0.2392,
+    0.3686
+   ],
+   "coverage": 0.904,
+   "wrong_assertion_rate": 0.162,
+   "verify_rate": 0.187,
+   "abstain_rate": 0.062,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.06,
+   "error_among_published": 0.215,
+   "n": 1200
+  }
+ },
+ "router_v2": {
+  "confirm_test": {
+   "utility": 0.6818,
+   "ci": [
+    0.658,
+    0.7058
+   ],
+   "coverage": 0.816,
+   "wrong_assertion_rate": 0.005,
+   "verify_rate": 0.278,
+   "abstain_rate": 0.128,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.096,
+   "error_among_published": 0.008,
+   "n": 1200
+  }
+ },
+ "oracle": {
+  "confirm_test": {
+   "utility": 0.7559,
+   "ci": [
+    0.7366,
+    0.7754
+   ],
+   "coverage": 0.848,
+   "wrong_assertion_rate": 0.0,
+   "verify_rate": 0.193,
+   "abstain_rate": 0.107,
+   "invalid_rate": 0.0,
+   "verify_cost": 0.069,
+   "error_among_published": 0.0,
+   "n": 1200
+  }
+ }
+}

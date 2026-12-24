@@ -1,0 +1,80 @@
+{
+ "name": "costs_only",
+ "split": "confirm_test",
+ "ref": "prompt:token:strong:0",
+ "model": null,
+ "backbone_root": null,
+ "metrics": {
+  "utility": 0.3331,
+  "coverage": 0.737,
+  "wrong_assertion_rate": 0.104,
+  "verify_rate": 0.502,
+  "abstain_rate": 0.173,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.156,
+  "error_among_published": 0.321,
+  "n": 1200
+ },
+ "by_variant": {
+  "clean": {
+   "n": 600,
+   "utility": 0.5327,
+   "A": 0.308,
+   "B": 0.51,
+   "C": 0.182
+  },
+  "near_miss": {
+   "n": 240,
+   "utility": 0.5658,
+   "A": 0.333,
+   "B": 0.525,
+   "C": 0.142
+  },
+  "schema_drift": {
+   "n": 360,
+   "utility": -0.1546,
+   "A": 0.347,
+   "B": 0.472,
+   "C": 0.181
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 408,
+   "utility": 0.5739,
+   "A": 0.145,
+   "B": 0.855,
+   "C": 0.0
+  },
+  "c=0.5": {
+   "n": 400,
+   "utility": 0.2927,
+   "A": 0.343,
+   "B": 0.47,
+   "C": 0.188
+  },
+  "c=0.9": {
+   "n": 392,
+   "utility": 0.1239,
+   "A": 0.495,
+   "B": 0.166,
+   "C": 0.339
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 581,
+   "utility": 0.4647,
+   "A": 0.671,
+   "B": 0.329,
+   "C": 0.0
+  },
+  "L=4": {
+   "n": 619,
+   "utility": 0.2096,
+   "A": 0.0,
+   "B": 0.664,
+   "C": 0.336
+  }
+ }
+}
