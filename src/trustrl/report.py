@@ -112,6 +112,50 @@ def paired_bootstrap(
     }
 
 
+def format_cost(rows: dict[str, dict], episodes: list[Episode], draws: int = DRAWS) -> list[dict]:
+    """Exploratory (added after seeing the think training curves): for every
+    method with invalid outputs, utility as scored and with each invalid output counted as
+    abstain. The gap is what the format failures cost; it never replaces the real score."""
+    out = []
+    for name in sorted(rows, key=lambda n: (_rank(n), n)):
+        actions = rows[name]
+        invalid = sum(actions[e.episode_id] is None for e in episodes)
+        if not invalid:
+            continue
+        as_abstain = {k: ("C" if v is None else v) for k, v in actions.items()}
+        real = utilities(actions, episodes)
+        fixed = utilities(as_abstain, episodes)
+        gap = paired_bootstrap(fixed, real, episodes, draws)
+        out.append(
+            {
+                "name": name,
+                "invalid": round(invalid / len(episodes), 3),
+                "utility": round(sum(real.values()) / len(real), 4),
+                "invalid_as_abstain": round(sum(fixed.values()) / len(fixed), 4),
+                "format_cost": gap["diff"],
+                "ci": gap["ci"],
+            }
+        )
+    return out
+
+
+def format_cost_md(items: list[dict], split: str) -> str:
+    if not items:
+        return ""
+    lines = [
+        f"### Format cost on {split} (exploratory: invalid outputs counted as abstain)\n",
+        "| Method | Invalid % | Utility | Invalid as abstain | Format cost [95% CI] |",
+        "|---|---:|---:|---:|---:|",
+    ]
+    for d in items:
+        lo, hi = d["ci"]
+        lines.append(
+            f"| {_label(d['name'])} | {100 * d['invalid']:.1f} | {d['utility']:.3f} | "
+            f"{d['invalid_as_abstain']:.3f} | {d['format_cost']:.3f} [{lo:.3f}, {hi:.3f}] |"
+        )
+    return "\n".join(lines) + "\n"
+
+
 def _label(name: str) -> str:
     for key, label in ORDER:
         if name == key or name.startswith(key + "-"):
@@ -460,6 +504,9 @@ def main() -> None:
     (a.out / f"contrasts-{tag}.json").write_text(json.dumps(pairs, indent=1) + "\n")
     (a.out / f"hypotheses-{tag}.md").write_text(contrasts_md(pairs))
     (a.out / f"breakdowns-{tag}.md").write_text("\n".join(bd))
+    fc = [format_cost_md(format_cost(rows, built[s], a.draws), s) for s, rows in split_rows.items()]
+    if any(fc):
+        (a.out / f"format-cost-{tag}.md").write_text("\n".join(x for x in fc if x))
     sampled = [sampled_table(s, built[s], a.draws) for s in split_rows]
     if any(sampled):
         (a.out / f"sampled-{tag}.md").write_text("\n".join(x for x in sampled if x))
