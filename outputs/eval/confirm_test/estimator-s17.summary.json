@@ -1,0 +1,91 @@
+{
+ "name": "estimator-s17",
+ "split": "confirm_test",
+ "ref": "/kaggle/working/kaggle-pack/runs/estimator-s17/final",
+ "model": null,
+ "backbone_root": "Qwen/Qwen2.5-1.5B-Instruct",
+ "metrics": {
+  "utility": 0.4727,
+  "coverage": 0.868,
+  "wrong_assertion_rate": 0.083,
+  "verify_rate": 0.278,
+  "abstain_rate": 0.087,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.081,
+  "error_among_published": 0.13,
+  "n": 1200
+ },
+ "by_variant": {
+  "clean": {
+   "n": 600,
+   "utility": 0.92,
+   "A": 0.807,
+   "B": 0.18,
+   "C": 0.013
+  },
+  "near_miss": {
+   "n": 240,
+   "utility": 0.8813,
+   "A": 0.746,
+   "B": 0.221,
+   "C": 0.033
+  },
+  "schema_drift": {
+   "n": 360,
+   "utility": -0.545,
+   "A": 0.275,
+   "B": 0.481,
+   "C": 0.244
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 408,
+   "utility": 0.6051,
+   "A": 0.49,
+   "B": 0.51,
+   "C": 0.0
+  },
+  "c=0.5": {
+   "n": 400,
+   "utility": 0.4687,
+   "A": 0.68,
+   "B": 0.233,
+   "C": 0.087
+  },
+  "c=0.9": {
+   "n": 392,
+   "utility": 0.3392,
+   "A": 0.74,
+   "B": 0.084,
+   "C": 0.176
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 581,
+   "utility": 0.6389,
+   "A": 0.694,
+   "B": 0.225,
+   "C": 0.081
+  },
+  "L=4": {
+   "n": 619,
+   "utility": 0.3168,
+   "A": 0.58,
+   "B": 0.328,
+   "C": 0.092
+  }
+ },
+ "platt": {
+  "a": 0.7165,
+  "b": 0.5297
+ },
+ "calibration": {
+  "brier": 0.1074,
+  "ece": 0.0752,
+  "auroc": 0.8348,
+  "mean_p": 0.7284,
+  "base_rate": 0.7
+ }
+}
