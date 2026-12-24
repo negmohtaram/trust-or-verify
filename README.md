@@ -42,6 +42,16 @@ Every prompt prints the three cost numbers, so a table that picks the best actio
 
 **What each method reads.** A second protocol (`docs/CUE_PROTOCOL.md`) built twin episodes from 353 fresh agency questions (`cue_test`). The twins move the candidate's agency between the assigned and intake fields, blank the notes, or remove that agency from the response. With the notes blank, all three methods raise p when the candidate sits in the asked field. The estimator raises it by 0.509 [0.491, 0.526], the router by 0.559 and router v2 by 0.706. With the notes kept, the routers follow the notes whenever notes and fields disagree. Router v2 gives p = 0.82 to a candidate taken from the intake field when the notes happen to name it. Both routers give 0.16 to a correct candidate when the notes name the other agency. The estimator lands in between in those two cells (0.51 and 0.26). It also lowers p by 0.17 when the candidate's agency appears nowhere in the response, which neither router measures. Router v2 wins on `confirm_test` because in this drift the notes usually name the assigned agency (158 of 183 sources). Its fix depends on that pattern, while the estimator weighs the fields and the notes together.
 
+**Where the estimator's field reading comes from.** Training responses have a single `agency` field, and the agency question shares the word "assigned" with the held-out field name. A third protocol (`docs/FIELD_NAMES_PROTOCOL.md`) re-rendered the twins with other field names, each in both orders. Placement effect with blank notes:
+
+| Field names | Asked field first | Asked field second |
+|---|---:|---:|
+| `assigned`, `intake` | 0.509 | 0.273 |
+| `responsible`, `received_by` | 0.391 [0.374, 0.407] | 0.319 |
+| `field_a`, `field_b` plus a legend | 0.377 | −0.260 |
+
+The synonyms keep 77% of the original effect. The shared word adds little. With neutral names the estimator takes the first printed field as the asked one and ignores the legend, so the prediction that the effect survives reversal failed for that version. The estimator's robustness to this drift comes mostly from what the field names mean, which it brings from pretraining.
+
 A null rule was fixed before any checkpoint was evaluated. At the checkpoint nearest step 120, training with correct rewards had to beat both the starting prompt and the shuffled control by 0.05 on validation, and it failed in both arms. These results are therefore reported as a null for GRPO at this scale. Supervised reliability estimation with an explicit decision rule did far better on both test sets.
 
 ```bash
