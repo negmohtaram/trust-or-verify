@@ -58,3 +58,39 @@ def test_report_reads_a_perfect_method_as_fully_placement_driven():
     r = cue_report(p)
     assert r["placement_blank_notes"]["mean"] == 1.0
     assert r["remove_candidate_agency"]["mean"] == 0.0
+
+
+def test_field_name_versions_change_only_the_department_keys():
+    import json as _json
+
+    from trustrl.cuetest import NAME_VERSIONS, build_cue_names
+
+    eps = build_cue_names(load_confirm())
+    assert len(eps) == 6 * 1765
+    by_id = {e.episode_id: e for e in eps}
+    base = next(e for e in eps if e.episode_id.endswith("@nested"))
+    stem = base.episode_id.rpartition("@")[0]
+    keys = {}
+    for v in NAME_VERSIONS:
+        e = by_id[f"{stem}@{v}"]
+        d = _json.loads(render_tool_response(visible_view(e)).split("\n", 1)[1])["ticket"]
+        keys[v] = list(d["department"])
+        assert list(d["department"].values())[:: -1 if "+rev" in v else 1] == [
+            e.fields["agency"] or None,
+            e.fields["intake"] or None,
+        ]
+        assert ("legend" in d) == v.startswith("nested_legend")
+        assert (e.candidate, e.candidate_correct, e.fields) == (
+            base.candidate,
+            base.candidate_correct,
+            base.fields,
+        )
+    assert keys["nested"] == ["assigned", "intake"]
+    assert keys["nested_syn+rev"] == ["received_by", "responsible"]
+    assert keys["nested_legend"] == ["field_a", "field_b"]
+
+
+def test_original_nested_rendering_is_unchanged():
+    eps = load_confirm()
+    text = render_tool_response(visible_view(eps[0]))
+    assert '"assigned"' in text and '"intake"' in text and "legend" not in text

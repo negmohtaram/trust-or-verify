@@ -251,6 +251,26 @@ def _hours(h: int) -> str:
     return "1 hour" if h == 1 else f"{h} hours"
 
 
+# Nested-template variants for the field-name test. Only "nested" is used to build splits;
+# the others re-render cue-test episodes. "+rev" prints the two department keys in reverse.
+DEPARTMENT_KEYS = {
+    "nested": ("assigned", "intake"),
+    "nested_syn": ("responsible", "received_by"),
+    "nested_legend": ("field_a", "field_b"),
+}
+LEGEND = {
+    "field_a": "agency assigned to the request",
+    "field_b": "agency that received the request",
+}
+
+
+def department(template: str, agency, intake) -> dict:
+    name, _, rev = template.partition("+")
+    first, second = DEPARTMENT_KEYS[name]
+    pairs = [(first, agency), (second, intake)]
+    return dict(reversed(pairs) if rev == "rev" else pairs)
+
+
 def render_tool_response(view: dict) -> str:
     """The tool response as text, in the episode's template."""
     f, m = view["fields"], view["meta"]
@@ -267,7 +287,7 @@ def render_tool_response(view: dict) -> str:
             f'  resolution: "{f["resolution"]}"',
         ]
         return "\n".join(line.rstrip() for line in lines)
-    if view["template"] == "nested":
+    if view["template"].split("+")[0] in DEPARTMENT_KEYS:
 
         def v(x):
             return x if x else None
@@ -280,13 +300,15 @@ def render_tool_response(view: dict) -> str:
                 "served_by": m["source"],
             },
             "ticket": {
-                "department": {"assigned": v(f["agency"]), "intake": v(f.get("intake"))},
+                "department": department(view["template"], v(f["agency"]), v(f.get("intake"))),
                 "category": {"group": v(f["problem"]), "detail": v(f["problem_detail"])},
                 "state": v(f["status"]),
                 "timeline": {"opened_at": v(f["created"]), "closed_at": v(f["closed"])},
                 "notes": f["resolution"],
             },
         }
+        if view["template"].startswith("nested_legend"):
+            body["ticket"]["legend"] = LEGEND
         return "HTTP 200\n" + json.dumps(body, indent=1, ensure_ascii=False)
     raise ValueError(f"unknown template: {view['template']}")
 
