@@ -18,7 +18,7 @@ import json
 from collections import defaultdict
 from pathlib import Path
 
-from trustrl.baselines import RiskRouter, evaluate
+from trustrl.baselines import RiskRouter, costs_only_actions, evaluate
 from trustrl.env import cost_sweep, oracle_action, step
 from trustrl.faults import Episode, order_key
 from trustrl.gpu import require_gpu
@@ -155,6 +155,8 @@ def cheap_actions(method: str, episodes: list[Episode], built: dict) -> list[str
         return [method[-1]] * len(episodes)
     if method == "oracle":
         return [oracle_action(e) for e in episodes]
+    if method == "costs_only":
+        return costs_only_actions(built["train"], episodes)
     if method == "router":
         router = RiskRouter(built["train"])
         router.calibrate(built["val"])
@@ -193,7 +195,15 @@ def main() -> None:
     p.add_argument(
         "--method",
         required=True,
-        choices=("always_A", "always_B", "always_C", "oracle", "router", *LLM_METHODS),
+        choices=(
+            "always_A",
+            "always_B",
+            "always_C",
+            "costs_only",
+            "oracle",
+            "router",
+            *LLM_METHODS,
+        ),
     )
     p.add_argument("--split", default="val")
     p.add_argument("--arm", choices=("token", "think"), default="token")

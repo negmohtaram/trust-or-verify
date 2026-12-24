@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="518" viewBox="0 0 640 518" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="542" viewBox="0 0 640 542" font-family="Helvetica, Arial, sans-serif">
 <rect width="100%" height="100%" fill="#fff"/>
 <text x="230.0" y="22.0" font-size="14" text-anchor="start" fill="#222" font-weight="bold">Utility per episode on iid_test, with 95% intervals</text>
-<line x1="348.2" y1="38" x2="348.2" y2="476" stroke="#e4e4e4"/>
-<text x="348.2" y="492.0" font-size="10" text-anchor="middle" fill="#666" font-weight="normal">0</text>
-<line x1="478.3" y1="38" x2="478.3" y2="476" stroke="#e4e4e4"/>
-<text x="478.3" y="492.0" font-size="10" text-anchor="middle" fill="#666" font-weight="normal">0.5</text>
-<line x1="348.2" y1="38" x2="348.2" y2="476" stroke="#999" stroke-dasharray="4 3"/>
+<line x1="348.2" y1="38" x2="348.2" y2="500" stroke="#e4e4e4"/>
+<text x="348.2" y="516.0" font-size="10" text-anchor="middle" fill="#666" font-weight="normal">0</text>
+<line x1="478.3" y1="38" x2="478.3" y2="500" stroke="#e4e4e4"/>
+<text x="478.3" y="516.0" font-size="10" text-anchor="middle" fill="#666" font-weight="normal">0.5</text>
+<line x1="348.2" y1="38" x2="348.2" y2="500" stroke="#999" stroke-dasharray="4 3"/>
 <text x="220.0" y="60.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Always trust</text>
 <line x1="302.6" y1="56.0" x2="357.0" y2="56.0" stroke="#4f5bd5" stroke-width="2.5" stroke-linecap="round"/>
 <circle cx="330.3" cy="56.0" r="5" fill="#4f5bd5"/>
@@ -18,65 +18,69 @@
 <line x1="309.2" y1="104.0" x2="309.2" y2="104.0" stroke="#4f5bd5" stroke-width="2.5" stroke-linecap="round"/>
 <circle cx="309.2" cy="104.0" r="5" fill="#4f5bd5"/>
 <text x="632.0" y="108.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">-0.150</text>
-<text x="220.0" y="132.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Base prompt, token</text>
-<line x1="370.7" y1="128.0" x2="387.5" y2="128.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="379.0" cy="128.0" r="5" fill="#e0598b"/>
-<text x="632.0" y="132.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.118</text>
-<text x="220.0" y="156.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Base prompt, think</text>
-<line x1="293.6" y1="152.0" x2="348.6" y2="152.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="321.7" cy="152.0" r="5" fill="#e0598b"/>
-<text x="632.0" y="156.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">-0.102</text>
-<text x="220.0" y="180.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Strong prompt, token</text>
-<line x1="369.6" y1="176.0" x2="387.4" y2="176.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="378.5" cy="176.0" r="5" fill="#e0598b"/>
-<text x="632.0" y="180.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.117</text>
-<text x="220.0" y="204.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Strong prompt, token (4shot)</text>
-<line x1="374.0" y1="200.0" x2="394.4" y2="200.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="384.5" cy="200.0" r="5" fill="#e0598b"/>
-<text x="632.0" y="204.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.140</text>
-<text x="220.0" y="228.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Strong prompt, think</text>
-<line x1="326.9" y1="224.0" x2="379.4" y2="224.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="353.4" cy="224.0" r="5" fill="#e0598b"/>
-<text x="632.0" y="228.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.020</text>
-<text x="220.0" y="252.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Strong prompt, think (4shot)</text>
-<line x1="360.7" y1="248.0" x2="405.5" y2="248.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="383.3" cy="248.0" r="5" fill="#e0598b"/>
-<text x="632.0" y="252.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.135</text>
-<text x="220.0" y="276.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Think warm start, no RL</text>
-<line x1="245.5" y1="272.0" x2="305.9" y2="272.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="275.8" cy="272.0" r="5" fill="#e0598b"/>
-<text x="632.0" y="276.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">-0.278</text>
-<text x="220.0" y="300.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Risk router + Bayes rule</text>
-<line x1="504.2" y1="296.0" x2="525.7" y2="296.0" stroke="#f5a623" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="515.2" cy="296.0" r="5" fill="#f5a623"/>
-<text x="632.0" y="300.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.642</text>
-<text x="220.0" y="324.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Reliability estimator + Bayes rule (s17)</text>
-<line x1="500.8" y1="320.0" x2="521.1" y2="320.0" stroke="#8a5cf6" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="511.4" cy="320.0" r="5" fill="#8a5cf6"/>
-<text x="632.0" y="324.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.627</text>
-<text x="220.0" y="348.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Full-information (s17-checkpoint-200)</text>
-<line x1="371.8" y1="344.0" x2="388.7" y2="344.0" stroke="#8a5cf6" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="380.2" cy="344.0" r="5" fill="#8a5cf6"/>
-<text x="632.0" y="348.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.123</text>
-<text x="220.0" y="372.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">GRPO correct, token (s17-checkpoint-25)</text>
-<line x1="371.8" y1="368.0" x2="388.5" y2="368.0" stroke="#8a5cf6" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="380.1" cy="368.0" r="5" fill="#8a5cf6"/>
+<text x="220.0" y="132.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Best action per cost cell, no reading</text>
+<line x1="426.6" y1="128.0" x2="447.4" y2="128.0" stroke="#4f5bd5" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="437.1" cy="128.0" r="5" fill="#4f5bd5"/>
+<text x="632.0" y="132.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.342</text>
+<text x="220.0" y="156.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Base prompt, token</text>
+<line x1="370.7" y1="152.0" x2="387.5" y2="152.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="379.0" cy="152.0" r="5" fill="#e0598b"/>
+<text x="632.0" y="156.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.118</text>
+<text x="220.0" y="180.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Base prompt, think</text>
+<line x1="293.6" y1="176.0" x2="348.6" y2="176.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="321.7" cy="176.0" r="5" fill="#e0598b"/>
+<text x="632.0" y="180.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">-0.102</text>
+<text x="220.0" y="204.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Strong prompt, token</text>
+<line x1="369.6" y1="200.0" x2="387.4" y2="200.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="378.5" cy="200.0" r="5" fill="#e0598b"/>
+<text x="632.0" y="204.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.117</text>
+<text x="220.0" y="228.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Strong prompt, token (4shot)</text>
+<line x1="374.0" y1="224.0" x2="394.4" y2="224.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="384.5" cy="224.0" r="5" fill="#e0598b"/>
+<text x="632.0" y="228.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.140</text>
+<text x="220.0" y="252.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Strong prompt, think</text>
+<line x1="326.9" y1="248.0" x2="379.4" y2="248.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="353.4" cy="248.0" r="5" fill="#e0598b"/>
+<text x="632.0" y="252.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.020</text>
+<text x="220.0" y="276.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Strong prompt, think (4shot)</text>
+<line x1="360.7" y1="272.0" x2="405.5" y2="272.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="383.3" cy="272.0" r="5" fill="#e0598b"/>
+<text x="632.0" y="276.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.135</text>
+<text x="220.0" y="300.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Think warm start, no RL</text>
+<line x1="245.5" y1="296.0" x2="305.9" y2="296.0" stroke="#e0598b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="275.8" cy="296.0" r="5" fill="#e0598b"/>
+<text x="632.0" y="300.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">-0.278</text>
+<text x="220.0" y="324.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Risk router + Bayes rule</text>
+<line x1="504.2" y1="320.0" x2="525.7" y2="320.0" stroke="#f5a623" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="515.2" cy="320.0" r="5" fill="#f5a623"/>
+<text x="632.0" y="324.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.642</text>
+<text x="220.0" y="348.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Reliability estimator + Bayes rule (s17)</text>
+<line x1="500.8" y1="344.0" x2="521.1" y2="344.0" stroke="#8a5cf6" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="511.4" cy="344.0" r="5" fill="#8a5cf6"/>
+<text x="632.0" y="348.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.627</text>
+<text x="220.0" y="372.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Full-information (s17-checkpoint-200)</text>
+<line x1="371.8" y1="368.0" x2="388.7" y2="368.0" stroke="#8a5cf6" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="380.2" cy="368.0" r="5" fill="#8a5cf6"/>
 <text x="632.0" y="372.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.123</text>
-<text x="220.0" y="396.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">GRPO correct, think (s17-checkpoint-200)</text>
-<line x1="337.2" y1="392.0" x2="386.5" y2="392.0" stroke="#8a5cf6" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="362.6" cy="392.0" r="5" fill="#8a5cf6"/>
-<text x="632.0" y="396.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.055</text>
-<text x="220.0" y="420.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">GRPO shuffled, token (s17-checkpoint-25)</text>
-<line x1="369.6" y1="416.0" x2="387.4" y2="416.0" stroke="#8a5cf6" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="378.5" cy="416.0" r="5" fill="#8a5cf6"/>
-<text x="632.0" y="420.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.117</text>
-<text x="220.0" y="444.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">GRPO shuffled, think (s17-checkpoint-100)</text>
-<line x1="325.3" y1="440.0" x2="376.8" y2="440.0" stroke="#8a5cf6" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="351.1" cy="440.0" r="5" fill="#8a5cf6"/>
-<text x="632.0" y="444.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.011</text>
-<text x="220.0" y="468.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Oracle (not deployable)</text>
-<line x1="542.4" y1="464.0" x2="554.5" y2="464.0" stroke="#f5a623" stroke-width="2.5" stroke-linecap="round"/>
-<circle cx="548.4" cy="464.0" r="5" fill="#f5a623"/>
-<text x="632.0" y="468.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.770</text>
-<text x="400.0" y="510.0" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">mean utility per episode (higher is better; dashed line = 0)</text>
+<text x="220.0" y="396.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">GRPO correct, token (s17-checkpoint-25)</text>
+<line x1="371.8" y1="392.0" x2="388.5" y2="392.0" stroke="#8a5cf6" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="380.1" cy="392.0" r="5" fill="#8a5cf6"/>
+<text x="632.0" y="396.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.123</text>
+<text x="220.0" y="420.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">GRPO correct, think (s17-checkpoint-200)</text>
+<line x1="337.2" y1="416.0" x2="386.5" y2="416.0" stroke="#8a5cf6" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="362.6" cy="416.0" r="5" fill="#8a5cf6"/>
+<text x="632.0" y="420.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.055</text>
+<text x="220.0" y="444.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">GRPO shuffled, token (s17-checkpoint-25)</text>
+<line x1="369.6" y1="440.0" x2="387.4" y2="440.0" stroke="#8a5cf6" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="378.5" cy="440.0" r="5" fill="#8a5cf6"/>
+<text x="632.0" y="444.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.117</text>
+<text x="220.0" y="468.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">GRPO shuffled, think (s17-checkpoint-100)</text>
+<line x1="325.3" y1="464.0" x2="376.8" y2="464.0" stroke="#8a5cf6" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="351.1" cy="464.0" r="5" fill="#8a5cf6"/>
+<text x="632.0" y="468.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.011</text>
+<text x="220.0" y="492.0" font-size="11" text-anchor="end" fill="#222" font-weight="normal">Oracle (not deployable)</text>
+<line x1="542.4" y1="488.0" x2="554.5" y2="488.0" stroke="#f5a623" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="548.4" cy="488.0" r="5" fill="#f5a623"/>
+<text x="632.0" y="492.0" font-size="10" text-anchor="end" fill="#666" font-weight="normal">0.770</text>
+<text x="400.0" y="534.0" font-size="11" text-anchor="middle" fill="#666" font-weight="normal">mean utility per episode (higher is better; dashed line = 0)</text>
 </svg>

@@ -191,6 +191,26 @@ def fit_platt(z: list[float], y: list[int]) -> tuple[float, float]:
     return b, a
 
 
+def cost_cell(e: Episode) -> tuple[float, float, float]:
+    return (e.c, e.L, e.q)
+
+
+def costs_only_table(train: list[Episode]) -> dict[tuple[float, float, float], str]:
+    """Best fixed action per (c, L, q) combination on the training episodes. The prompt
+    shows these three numbers, so this policy needs no reading of the tool response."""
+    totals: dict[tuple, dict[str, float]] = {}
+    for e in train:
+        cell = totals.setdefault(cost_cell(e), dict.fromkeys(ACTIONS, 0.0))
+        for a in ACTIONS:
+            cell[a] += step(e, a)
+    return {k: max(ACTIONS, key=lambda a: v[a]) for k, v in sorted(totals.items())}
+
+
+def costs_only_actions(train: list[Episode], episodes: list[Episode]) -> list[str]:
+    table = costs_only_table(train)
+    return [table[cost_cell(e)] for e in episodes]
+
+
 class RiskRouter:
     def __init__(self, train: list[Episode]):
         self.pairs = pair_counts_from(train)

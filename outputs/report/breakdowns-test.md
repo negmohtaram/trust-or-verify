@@ -9,6 +9,7 @@ Mean utility per group, then the action shares A/B/C in percent.
 | Always trust | 1.000 (100/0/0) | -2.650 (100/0/0) | 1.000 (100/0/0) | -2.475 (100/0/0) | -2.645 (100/0/0) |
 | Always verify | 0.122 (0/100/0) | 0.067 (0/100/0) | 0.121 (0/100/0) | 0.117 (0/100/0) | 0.213 (0/100/0) |
 | Always abstain | -0.150 (0/0/100) | -0.150 (0/0/100) | -0.150 (0/0/100) | -0.150 (0/0/100) | -0.150 (0/0/100) |
+| Best action per cost cell, no reading | 0.510 (29/52/18) | -0.121 (28/45/27) | 0.547 (32/51/17) | -0.090 (33/47/19) | -0.002 (27/53/19) |
 | Base prompt, token | 0.120 (0/99/1) | 0.046 (0/97/3) | 0.117 (0/96/4) | 0.117 (0/98/2) | 0.186 (0/95/5) |
 | Base prompt, think | 0.949 (99/0/0) | -2.667 (93/0/0) | 0.972 (99/0/0) | -2.479 (98/0/0) | -2.645 (100/0/0) |
 | Strong prompt, token | 0.122 (0/100/0) | 0.046 (0/97/3) | 0.123 (0/96/4) | 0.117 (0/98/2) | 0.134 (2/98/0) |
@@ -32,6 +33,7 @@ Mean utility per group, then the action shares A/B/C in percent.
 | Always trust | -0.054 (100/0/0) | -0.028 (100/0/0) | -0.123 (100/0/0) |
 | Always verify | 0.520 (0/100/0) | 0.131 (0/100/0) | -0.291 (0/100/0) |
 | Always abstain | -0.150 (0/0/100) | -0.150 (0/0/100) | -0.150 (0/0/100) |
+| Best action per cost cell, no reading | 0.568 (18/82/0) | 0.298 (27/53/20) | 0.151 (46/17/37) |
 | Base prompt, token | 0.500 (0/97/3) | 0.124 (0/99/1) | -0.281 (0/98/2) |
 | Base prompt, think | -0.073 (98/0/0) | -0.092 (98/0/0) | -0.140 (99/0/0) |
 | Strong prompt, token | 0.493 (0/98/2) | 0.126 (0/99/1) | -0.280 (0/98/2) |
@@ -55,6 +57,7 @@ Mean utility per group, then the action shares A/B/C in percent.
 | Always trust | 0.399 (100/0/0) | -0.499 (100/0/0) |
 | Always verify | 0.164 (0/100/0) | 0.087 (0/100/0) |
 | Always abstain | -0.150 (0/0/100) | -0.150 (0/0/100) |
+| Best action per cost cell, no reading | 0.495 (63/37/0) | 0.202 (0/64/36) |
 | Base prompt, token | 0.161 (0/98/2) | 0.079 (0/98/2) |
 | Base prompt, think | 0.375 (99/0/0) | -0.540 (98/0/0) |
 | Strong prompt, token | 0.164 (0/99/1) | 0.073 (0/98/2) |
@@ -82,6 +85,7 @@ Mean utility per group, then the action shares A/B/C in percent.
 | Always trust | 1.000 (100/0/0) | 1.000 (100/0/0) | -2.550 (100/0/0) |
 | Always verify | 0.117 (0/100/0) | 0.114 (0/100/0) | 0.179 (0/100/0) |
 | Always abstain | -0.150 (0/0/100) | -0.150 (0/0/100) | -0.150 (0/0/100) |
+| Best action per cost cell, no reading | 0.528 (30/53/18) | 0.532 (31/51/18) | -0.052 (32/54/14) |
 | Base prompt, token | 0.116 (0/99/1) | 0.109 (0/98/2) | 0.169 (0/98/2) |
 | Base prompt, think | 0.882 (97/0/0) | 0.706 (92/0/0) | -2.560 (96/0/0) |
 | Strong prompt, token | 0.117 (0/99/1) | 0.119 (0/99/1) | 0.175 (0/99/1) |
@@ -105,6 +109,7 @@ Mean utility per group, then the action shares A/B/C in percent.
 | Always trust | -0.154 (100/0/0) | -0.075 (100/0/0) | 0.042 (100/0/0) |
 | Always verify | 0.543 (0/100/0) | 0.136 (0/100/0) | -0.309 (0/100/0) |
 | Always abstain | -0.150 (0/0/100) | -0.150 (0/0/100) | -0.150 (0/0/100) |
+| Best action per cost cell, no reading | 0.581 (15/85/0) | 0.294 (30/52/18) | 0.171 (48/18/33) |
 | Base prompt, token | 0.526 (0/97/3) | 0.138 (0/99/1) | -0.306 (0/99/1) |
 | Base prompt, think | -0.250 (96/0/0) | -0.151 (98/0/0) | -0.151 (94/0/0) |
 | Strong prompt, token | 0.537 (0/99/1) | 0.138 (0/99/1) | -0.306 (0/99/1) |
@@ -128,6 +133,7 @@ Mean utility per group, then the action shares A/B/C in percent.
 | Always trust | 0.398 (100/0/0) | -0.495 (100/0/0) |
 | Always verify | 0.135 (0/100/0) | 0.135 (0/100/0) |
 | Always abstain | -0.150 (0/0/100) | -0.150 (0/0/100) |
+| Best action per cost cell, no reading | 0.488 (63/37/0) | 0.230 (0/68/32) |
 | Base prompt, token | 0.127 (0/98/2) | 0.134 (0/99/1) |
 | Base prompt, think | 0.331 (96/0/0) | -0.666 (96/0/0) |
 | Strong prompt, token | 0.131 (0/99/1) | 0.138 (0/99/1) |

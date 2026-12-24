@@ -16,6 +16,7 @@ The IID test has 800 episodes from new tickets with the training fault types. Th
 |---|---:|---:|
 | Always trust | −0.069 [−0.175, 0.034] | −0.065 [−0.180, 0.055] |
 | Always verify | 0.124 [0.091, 0.157] | 0.135 [0.094, 0.176] |
+| Best action per cost cell, no reading | 0.342 [0.301, 0.382] | 0.354 [0.309, 0.401] |
 | Strong prompt, token, zero-shot | 0.117 [0.083, 0.151] | 0.135 [0.094, 0.175] |
 | Strong prompt, token, 4-shot | 0.139 [0.099, 0.178] | 0.121 [0.087, 0.156] |
 | Strong prompt, think, zero-shot | 0.020 [−0.082, 0.120] | −0.065 [−0.180, 0.055] |
@@ -28,6 +29,8 @@ The IID test has 800 episodes from new tickets with the training fault types. Th
 | Reliability estimator + Bayes rule | 0.627 [0.587, 0.665] | 0.550 [0.476, 0.616] |
 | Risk router + Bayes rule | 0.642 [0.600, 0.682] | 0.299 [0.207, 0.392] |
 | Oracle (not deployable) | 0.770 [0.746, 0.793] | 0.780 [0.754, 0.806] |
+
+Every prompt prints the three cost numbers, so a table that picks the best action for each of the 18 cost combinations, fitted on training data, needs no reading at all. Every trained policy scores at least 0.21 below it. On the held-out test the router does not beat it (difference −0.055 [−0.148, 0.034]), while the estimator does (0.195 [0.122, 0.262]). This baseline was added after the test results were seen.
 
 **GRPO did not learn the decision.** The token policy verifies 98 to 100% of episodes, like the prompt it started from, and beats that prompt by 0.006 [0.000, 0.018]. Its shuffled-reward control gives the prompt's answer on 1,399 of the 1,400 test episodes. In the think arm, training mostly repaired the output format, and invalid answers fell from 12% to 0.3% on validation. Against its shuffled control the think policy gains 0.044 [0.008, 0.082], almost all of it from abstaining more on missing and stale answers. It still trusts 78% of the stale ones and never verifies. Four worked examples in the prompt did better than 200 GRPO steps, by 0.080 [0.002, 0.161].
 

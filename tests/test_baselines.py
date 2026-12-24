@@ -6,6 +6,8 @@ from tests.test_faults import SEED, synthetic_records
 from trustrl.baselines import (
     FEATURE_NAMES,
     RiskRouter,
+    costs_only_actions,
+    costs_only_table,
     evaluate,
     fit_logistic,
     pair_counts_from,
@@ -113,3 +115,14 @@ def test_arm_instructions_and_shots(built):
     shot = (visible_view(built["train"][2]), "Decision: B")
     msgs = build_messages(view, "think", strong=True, shots=[shot])
     assert [m["role"] for m in msgs] == ["system", "user", "assistant", "user"]
+
+
+def test_costs_only_reads_nothing_but_the_costs_and_beats_constants(built):
+    train, val = built["train"], built["val"]
+    table = costs_only_table(train)
+    assert len(table) == len({(e.c, e.L, e.q) for e in train})
+    acts = costs_only_actions(train, val)
+    for e, a in zip(val, acts, strict=True):
+        assert a == table[(e.c, e.L, e.q)]
+    u = evaluate(acts, val)["utility"]
+    assert u > max(evaluate([a] * len(val), val)["utility"] for a in "ABC")
