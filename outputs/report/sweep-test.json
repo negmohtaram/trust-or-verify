@@ -1,0 +1,97 @@
+{
+ "grpo-think-correct-s17-checkpoint-200-sweep": {
+  "verify_c0.1_minus_c0.9": {
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "n": 200
+  },
+  "trust_L1_minus_L4": {
+   "diff": 0.005,
+   "ci": [
+    -0.0154,
+    0.0293
+   ],
+   "n": 200
+  },
+  "verdict": "not supported"
+ },
+ "grpo-token-correct-s17-checkpoint-25-sweep": {
+  "verify_c0.1_minus_c0.9": {
+   "diff": 0.0013,
+   "ci": [
+    0.0,
+    0.0037
+   ],
+   "n": 800
+  },
+  "trust_L1_minus_L4": {
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "n": 800
+  },
+  "verdict": "not supported"
+ },
+ "prompt-think-strong-4shot-sweep": {
+  "verify_c0.1_minus_c0.9": {
+   "diff": -0.08,
+   "ci": [
+    -0.1281,
+    -0.034
+   ],
+   "n": 200
+  },
+  "trust_L1_minus_L4": {
+   "diff": 0.04,
+   "ci": [
+    -0.0149,
+    0.0942
+   ],
+   "n": 200
+  },
+  "verdict": "not supported"
+ },
+ "prompt-token-strong-4shot-sweep": {
+  "verify_c0.1_minus_c0.9": {
+   "diff": -0.0338,
+   "ci": [
+    -0.05,
+    -0.0175
+   ],
+   "n": 800
+  },
+  "trust_L1_minus_L4": {
+   "diff": -0.0462,
+   "ci": [
+    -0.065,
+    -0.0288
+   ],
+   "n": 800
+  },
+  "verdict": "not supported"
+ },
+ "warmstart-sweep": {
+  "verify_c0.1_minus_c0.9": {
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ],
+   "n": 200
+  },
+  "trust_L1_minus_L4": {
+   "diff": 0.02,
+   "ci": [
+    -0.01,
+    0.0508
+   ],
+   "n": 200
+  },
+  "verdict": "not supported"
+ }
+}

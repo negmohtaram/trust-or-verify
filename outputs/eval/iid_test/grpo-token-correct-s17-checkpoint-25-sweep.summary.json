@@ -1,0 +1,106 @@
+{
+ "name": "grpo-token-correct-s17-checkpoint-25-sweep",
+ "split": "iid_test",
+ "ref": "/kaggle/working/kaggle-pack/runs/grpo-token-correct-s17/checkpoint-25",
+ "model": null,
+ "backbone_root": "Qwen/Qwen2.5-1.5B-Instruct",
+ "metrics": {
+  "utility": 0.1197,
+  "coverage": 0.662,
+  "wrong_assertion_rate": 0.0,
+  "verify_rate": 0.985,
+  "abstain_rate": 0.015,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.491,
+  "error_among_published": null,
+  "n": 3200
+ },
+ "by_variant": {
+  "clean": {
+   "n": 1600,
+   "utility": 0.1081,
+   "A": 0.0,
+   "B": 0.995,
+   "C": 0.005
+  },
+  "missing": {
+   "n": 240,
+   "utility": 0.0865,
+   "A": 0.0,
+   "B": 0.967,
+   "C": 0.033
+  },
+  "near_miss": {
+   "n": 640,
+   "utility": 0.1479,
+   "A": 0.0,
+   "B": 0.961,
+   "C": 0.039
+  },
+  "stale": {
+   "n": 472,
+   "utility": 0.0962,
+   "A": 0.0,
+   "B": 0.983,
+   "C": 0.017
+  },
+  "wrong_entity": {
+   "n": 248,
+   "utility": 0.1988,
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 1077,
+   "utility": 0.5131,
+   "A": 0.0,
+   "B": 0.985,
+   "C": 0.015
+  },
+  "c=0.5": {
+   "n": 1054,
+   "utility": 0.1198,
+   "A": 0.0,
+   "B": 0.986,
+   "C": 0.014
+  },
+  "c=0.9": {
+   "n": 1069,
+   "utility": -0.2767,
+   "A": 0.0,
+   "B": 0.983,
+   "C": 0.017
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 1566,
+   "utility": 0.1311,
+   "A": 0.0,
+   "B": 0.987,
+   "C": 0.013
+  },
+  "L=4": {
+   "n": 1634,
+   "utility": 0.1088,
+   "A": 0.0,
+   "B": 0.983,
+   "C": 0.017
+  }
+ },
+ "sweep": {
+  "verify_by_c": {
+   "0.1": 0.985,
+   "0.5": 0.984,
+   "0.9": 0.984
+  },
+  "trust_by_L": {
+   "1": 0.0,
+   "4": 0.0
+  },
+  "sources": 800
+ }
+}

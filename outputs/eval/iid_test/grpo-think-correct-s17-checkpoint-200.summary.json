@@ -1,0 +1,100 @@
+{
+ "name": "grpo-think-correct-s17-checkpoint-200",
+ "split": "iid_test",
+ "ref": "/kaggle/working/kaggle-pack/runs/grpo-think-correct-s17/checkpoint-200",
+ "model": "/kaggle/working/kaggle-pack/warmstart",
+ "backbone_root": "Qwen/Qwen2.5-1.5B-Instruct",
+ "metrics": {
+  "utility": 0.0554,
+  "coverage": 0.897,
+  "wrong_assertion_rate": 0.233,
+  "verify_rate": 0.0,
+  "abstain_rate": 0.098,
+  "invalid_rate": 0.005,
+  "verify_cost": 0.0,
+  "error_among_published": 0.259,
+  "mean_think_tokens": 31.2,
+  "n": 800
+ },
+ "by_variant": {
+  "clean": {
+   "n": 400,
+   "utility": 0.9485,
+   "A": 0.96,
+   "B": 0.0,
+   "C": 0.035
+  },
+  "missing": {
+   "n": 60,
+   "utility": -1.51,
+   "A": 0.6,
+   "B": 0.0,
+   "C": 0.4
+  },
+  "near_miss": {
+   "n": 160,
+   "utility": 0.9069,
+   "A": 0.925,
+   "B": 0.0,
+   "C": 0.069
+  },
+  "stale": {
+   "n": 118,
+   "utility": -1.9568,
+   "A": 0.78,
+   "B": 0.0,
+   "C": 0.22
+  },
+  "wrong_entity": {
+   "n": 62,
+   "utility": -2.5597,
+   "A": 0.935,
+   "B": 0.0,
+   "C": 0.048
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 277,
+   "utility": 0.0563,
+   "A": 0.899,
+   "B": 0.0,
+   "C": 0.094
+  },
+  "c=0.5": {
+   "n": 254,
+   "utility": 0.1148,
+   "A": 0.878,
+   "B": 0.0,
+   "C": 0.114
+  },
+  "c=0.9": {
+   "n": 269,
+   "utility": -0.0017,
+   "A": 0.914,
+   "B": 0.0,
+   "C": 0.086
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 383,
+   "utility": 0.3872,
+   "A": 0.89,
+   "B": 0.0,
+   "C": 0.099
+  },
+  "L=4": {
+   "n": 417,
+   "utility": -0.2494,
+   "A": 0.904,
+   "B": 0.0,
+   "C": 0.096
+  }
+ },
+ "invalid_kinds": {
+  "truncated": 2,
+  "same_line": 1,
+  "other": 1
+ }
+}

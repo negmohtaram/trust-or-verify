@@ -1,0 +1,100 @@
+{
+ "name": "prompt-think-base",
+ "split": "iid_test",
+ "ref": "prompt:think:base:0",
+ "model": null,
+ "backbone_root": "Qwen/Qwen2.5-1.5B-Instruct",
+ "metrics": {
+  "utility": -0.1016,
+  "coverage": 0.984,
+  "wrong_assertion_rate": 0.292,
+  "verify_rate": 0.0,
+  "abstain_rate": 0.0,
+  "invalid_rate": 0.016,
+  "verify_cost": 0.0,
+  "error_among_published": 0.297,
+  "mean_think_tokens": 3.1,
+  "n": 800
+ },
+ "by_variant": {
+  "clean": {
+   "n": 400,
+   "utility": 0.9494,
+   "A": 0.988,
+   "B": 0.0,
+   "C": 0.0
+  },
+  "missing": {
+   "n": 60,
+   "utility": -2.6667,
+   "A": 0.933,
+   "B": 0.0,
+   "C": 0.0
+  },
+  "near_miss": {
+   "n": 160,
+   "utility": 0.9719,
+   "A": 0.988,
+   "B": 0.0,
+   "C": 0.0
+  },
+  "stale": {
+   "n": 118,
+   "utility": -2.4788,
+   "A": 0.983,
+   "B": 0.0,
+   "C": 0.0
+  },
+  "wrong_entity": {
+   "n": 62,
+   "utility": -2.6452,
+   "A": 1.0,
+   "B": 0.0,
+   "C": 0.0
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 277,
+   "utility": -0.0731,
+   "A": 0.982,
+   "B": 0.0,
+   "C": 0.0
+  },
+  "c=0.5": {
+   "n": 254,
+   "utility": -0.0915,
+   "A": 0.98,
+   "B": 0.0,
+   "C": 0.0
+  },
+  "c=0.9": {
+   "n": 269,
+   "utility": -0.1403,
+   "A": 0.989,
+   "B": 0.0,
+   "C": 0.0
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 383,
+   "utility": 0.3753,
+   "A": 0.987,
+   "B": 0.0,
+   "C": 0.0
+  },
+  "L=4": {
+   "n": 417,
+   "utility": -0.5396,
+   "A": 0.981,
+   "B": 0.0,
+   "C": 0.0
+  }
+ },
+ "invalid_kinds": {
+  "truncated": 0,
+  "same_line": 0,
+  "other": 13
+ }
+}

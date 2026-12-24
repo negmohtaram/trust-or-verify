@@ -1,0 +1,211 @@
+[
+ {
+  "hypothesis": "H1",
+  "split": "iid_test",
+  "method": "grpo-think-correct-s17-checkpoint-200",
+  "minus": "prompt-think-strong",
+  "diff": 0.0353,
+  "ci": [
+   -0.0138,
+   0.0842
+  ],
+  "excludes_0": false,
+  "verdict": "falsified: upper bound below the +0.10 target"
+ },
+ {
+  "hypothesis": "H1",
+  "split": "iid_test",
+  "method": "grpo-think-correct-s17-checkpoint-200",
+  "minus": "warmstart",
+  "diff": 0.3334,
+  "ci": [
+   0.2427,
+   0.4298
+  ],
+  "excludes_0": true,
+  "verdict": "supported"
+ },
+ {
+  "hypothesis": "H1",
+  "split": "iid_test",
+  "method": "grpo-think-correct-s17-checkpoint-200",
+  "minus": "grpo-think-shuffled-s17-checkpoint-100",
+  "diff": 0.0441,
+  "ci": [
+   0.0081,
+   0.0817
+  ],
+  "excludes_0": true,
+  "verdict": "falsified: upper bound below the +0.10 target"
+ },
+ {
+  "hypothesis": "H3",
+  "split": "iid_test",
+  "method": "grpo-think-correct-s17-checkpoint-200",
+  "minus": "full_info-s17-checkpoint-200",
+  "diff": -0.0676,
+  "ci": [
+   -0.173,
+   0.0334
+  ],
+  "excludes_0": false,
+  "verdict": "not supported: interval includes 0"
+ },
+ {
+  "hypothesis": "H3",
+  "split": "iid_test",
+  "method": "grpo-think-correct-s17-checkpoint-200",
+  "minus": "estimator-s17",
+  "diff": -0.5719,
+  "ci": [
+   -0.6634,
+   -0.4857
+  ],
+  "excludes_0": true,
+  "verdict": "reversed"
+ },
+ {
+  "hypothesis": "H3",
+  "split": "iid_test",
+  "method": "grpo-think-correct-s17-checkpoint-200",
+  "minus": "router",
+  "diff": -0.5865,
+  "ci": [
+   -0.6788,
+   -0.4992
+  ],
+  "excludes_0": true,
+  "verdict": "reversed"
+ },
+ {
+  "hypothesis": "H2",
+  "split": "iid_test",
+  "method": "grpo-think-correct-s17-checkpoint-200",
+  "minus": "grpo-token-correct-s17-checkpoint-25",
+  "diff": -0.0673,
+  "ci": [
+   -0.1718,
+   0.0347
+  ],
+  "excludes_0": false,
+  "verdict": "not supported: interval includes 0",
+  "same_model": true
+ },
+ {
+  "hypothesis": "H1",
+  "split": "iid_test",
+  "method": "grpo-token-correct-s17-checkpoint-25",
+  "minus": "prompt-token-strong",
+  "diff": 0.0061,
+  "ci": [
+   0.0,
+   0.0184
+  ],
+  "excludes_0": false,
+  "verdict": "falsified: upper bound below the +0.10 target"
+ },
+ {
+  "hypothesis": "H1",
+  "split": "iid_test",
+  "method": "grpo-token-correct-s17-checkpoint-25",
+  "minus": "grpo-token-shuffled-s17-checkpoint-25",
+  "diff": 0.0061,
+  "ci": [
+   0.0,
+   0.0184
+  ],
+  "excludes_0": false,
+  "verdict": "falsified: upper bound below the +0.10 target"
+ },
+ {
+  "hypothesis": "H3",
+  "split": "iid_test",
+  "method": "grpo-token-correct-s17-checkpoint-25",
+  "minus": "full_info-s17-checkpoint-200",
+  "diff": -0.0003,
+  "ci": [
+   -0.0061,
+   0.0051
+  ],
+  "excludes_0": false,
+  "verdict": "not supported: interval includes 0"
+ },
+ {
+  "hypothesis": "H3",
+  "split": "iid_test",
+  "method": "grpo-token-correct-s17-checkpoint-25",
+  "minus": "estimator-s17",
+  "diff": -0.5046,
+  "ci": [
+   -0.5508,
+   -0.4598
+  ],
+  "excludes_0": true,
+  "verdict": "reversed"
+ },
+ {
+  "hypothesis": "H3",
+  "split": "iid_test",
+  "method": "grpo-token-correct-s17-checkpoint-25",
+  "minus": "router",
+  "diff": -0.5192,
+  "ci": [
+   -0.5654,
+   -0.472
+  ],
+  "excludes_0": true,
+  "verdict": "reversed"
+ },
+ {
+  "hypothesis": "H4",
+  "split": "heldout_test",
+  "method": "grpo-think-correct-s17-checkpoint-200",
+  "minus": "prompt-think-strong",
+  "diff": 0.0813,
+  "ci": [
+   0.0211,
+   0.1468
+  ],
+  "excludes_0": true,
+  "verdict": "supported"
+ },
+ {
+  "hypothesis": "H4",
+  "split": "heldout_test",
+  "method": "grpo-think-correct-s17-checkpoint-200",
+  "minus": "router",
+  "diff": -0.2831,
+  "ci": [
+   -0.3876,
+   -0.18
+  ],
+  "excludes_0": true,
+  "verdict": "reversed"
+ },
+ {
+  "hypothesis": "H4",
+  "split": "heldout_test",
+  "method": "grpo-token-correct-s17-checkpoint-25",
+  "minus": "prompt-token-strong",
+  "diff": -0.0004,
+  "ci": [
+   -0.0011,
+   0.0
+  ],
+  "excludes_0": false,
+  "verdict": "not supported: interval includes 0"
+ },
+ {
+  "hypothesis": "H4",
+  "split": "heldout_test",
+  "method": "grpo-token-correct-s17-checkpoint-25",
+  "minus": "router",
+  "diff": -0.1651,
+  "ci": [
+   -0.2593,
+   -0.0681
+  ],
+  "excludes_0": true,
+  "verdict": "reversed"
+ }
+]

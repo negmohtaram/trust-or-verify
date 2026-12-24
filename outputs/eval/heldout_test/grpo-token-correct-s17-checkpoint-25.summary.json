@@ -1,0 +1,80 @@
+{
+ "name": "grpo-token-correct-s17-checkpoint-25",
+ "split": "heldout_test",
+ "ref": "/kaggle/working/kaggle-pack/runs/grpo-token-correct-s17/checkpoint-25",
+ "model": null,
+ "backbone_root": "Qwen/Qwen2.5-1.5B-Instruct",
+ "metrics": {
+  "utility": 0.1343,
+  "coverage": 0.67,
+  "wrong_assertion_rate": 0.0,
+  "verify_rate": 0.993,
+  "abstain_rate": 0.007,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.487,
+  "error_among_published": null,
+  "n": 600
+ },
+ "by_variant": {
+  "clean": {
+   "n": 300,
+   "utility": 0.1161,
+   "A": 0.0,
+   "B": 0.997,
+   "C": 0.003
+  },
+  "near_miss": {
+   "n": 120,
+   "utility": 0.1192,
+   "A": 0.0,
+   "B": 0.992,
+   "C": 0.008
+  },
+  "schema_drift": {
+   "n": 180,
+   "utility": 0.1747,
+   "A": 0.0,
+   "B": 0.989,
+   "C": 0.011
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 208,
+   "utility": 0.5374,
+   "A": 0.0,
+   "B": 0.99,
+   "C": 0.01
+  },
+  "c=0.5": {
+   "n": 200,
+   "utility": 0.1374,
+   "A": 0.0,
+   "B": 0.995,
+   "C": 0.005
+  },
+  "c=0.9": {
+   "n": 192,
+   "utility": -0.3056,
+   "A": 0.0,
+   "B": 0.995,
+   "C": 0.005
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 289,
+   "utility": 0.1305,
+   "A": 0.0,
+   "B": 0.993,
+   "C": 0.007
+  },
+  "L=4": {
+   "n": 311,
+   "utility": 0.1378,
+   "A": 0.0,
+   "B": 0.994,
+   "C": 0.006
+  }
+ }
+}

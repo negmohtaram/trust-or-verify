@@ -1,0 +1,94 @@
+{
+ "name": "prompt-token-strong-4shot",
+ "split": "iid_test",
+ "ref": "prompt:token:strong:4",
+ "model": null,
+ "backbone_root": "Qwen/Qwen2.5-1.5B-Instruct",
+ "metrics": {
+  "utility": 0.1395,
+  "coverage": 0.608,
+  "wrong_assertion_rate": 0.007,
+  "verify_rate": 0.757,
+  "abstain_rate": 0.185,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.376,
+  "error_among_published": 0.13,
+  "n": 800
+ },
+ "by_variant": {
+  "clean": {
+   "n": 400,
+   "utility": 0.2225,
+   "A": 0.1,
+   "B": 0.79,
+   "C": 0.11
+  },
+  "missing": {
+   "n": 60,
+   "utility": -0.1402,
+   "A": 0.0,
+   "B": 0.067,
+   "C": 0.933
+  },
+  "near_miss": {
+   "n": 160,
+   "utility": 0.123,
+   "A": 0.0,
+   "B": 0.887,
+   "C": 0.113
+  },
+  "stale": {
+   "n": 118,
+   "utility": -0.0388,
+   "A": 0.051,
+   "B": 0.788,
+   "C": 0.161
+  },
+  "wrong_entity": {
+   "n": 62,
+   "utility": 0.2565,
+   "A": 0.0,
+   "B": 0.823,
+   "C": 0.177
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 277,
+   "utility": 0.456,
+   "A": 0.043,
+   "B": 0.765,
+   "C": 0.191
+  },
+  "c=0.5": {
+   "n": 254,
+   "utility": 0.188,
+   "A": 0.098,
+   "B": 0.74,
+   "C": 0.161
+  },
+  "c=0.9": {
+   "n": 269,
+   "utility": -0.2323,
+   "A": 0.033,
+   "B": 0.766,
+   "C": 0.201
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 383,
+   "utility": 0.1627,
+   "A": 0.031,
+   "B": 0.778,
+   "C": 0.191
+  },
+  "L=4": {
+   "n": 417,
+   "utility": 0.1182,
+   "A": 0.082,
+   "B": 0.739,
+   "C": 0.18
+  }
+ }
+}

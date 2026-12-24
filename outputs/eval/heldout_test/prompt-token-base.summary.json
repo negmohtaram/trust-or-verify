@@ -1,0 +1,80 @@
+{
+ "name": "prompt-token-base",
+ "split": "heldout_test",
+ "ref": "prompt:token:base:0",
+ "model": null,
+ "backbone_root": "Qwen/Qwen2.5-1.5B-Instruct",
+ "metrics": {
+  "utility": 0.1305,
+  "coverage": 0.666,
+  "wrong_assertion_rate": 0.0,
+  "verify_rate": 0.985,
+  "abstain_rate": 0.015,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.485,
+  "error_among_published": null,
+  "n": 600
+ },
+ "by_variant": {
+  "clean": {
+   "n": 300,
+   "utility": 0.1162,
+   "A": 0.0,
+   "B": 0.99,
+   "C": 0.01
+  },
+  "near_miss": {
+   "n": 120,
+   "utility": 0.1089,
+   "A": 0.0,
+   "B": 0.975,
+   "C": 0.025
+  },
+  "schema_drift": {
+   "n": 180,
+   "utility": 0.1689,
+   "A": 0.0,
+   "B": 0.983,
+   "C": 0.017
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 208,
+   "utility": 0.5255,
+   "A": 0.0,
+   "B": 0.971,
+   "C": 0.029
+  },
+  "c=0.5": {
+   "n": 200,
+   "utility": 0.1384,
+   "A": 0.0,
+   "B": 0.99,
+   "C": 0.01
+  },
+  "c=0.9": {
+   "n": 192,
+   "utility": -0.3056,
+   "A": 0.0,
+   "B": 0.995,
+   "C": 0.005
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 289,
+   "utility": 0.127,
+   "A": 0.0,
+   "B": 0.983,
+   "C": 0.017
+  },
+  "L=4": {
+   "n": 311,
+   "utility": 0.1338,
+   "A": 0.0,
+   "B": 0.987,
+   "C": 0.013
+  }
+ }
+}

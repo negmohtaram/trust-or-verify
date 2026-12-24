@@ -1,0 +1,94 @@
+{
+ "name": "router",
+ "split": "iid_test",
+ "ref": "prompt:token:strong:0",
+ "model": null,
+ "backbone_root": null,
+ "metrics": {
+  "utility": 0.6418,
+  "coverage": 0.833,
+  "wrong_assertion_rate": 0.028,
+  "verify_rate": 0.271,
+  "abstain_rate": 0.117,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.089,
+  "error_among_published": 0.045,
+  "n": 800
+ },
+ "by_variant": {
+  "clean": {
+   "n": 400,
+   "utility": 0.9021,
+   "A": 0.845,
+   "B": 0.12,
+   "C": 0.035
+  },
+  "missing": {
+   "n": 60,
+   "utility": 0.1654,
+   "A": 0.0,
+   "B": 0.633,
+   "C": 0.367
+  },
+  "near_miss": {
+   "n": 160,
+   "utility": 0.8716,
+   "A": 0.806,
+   "B": 0.125,
+   "C": 0.069
+  },
+  "stale": {
+   "n": 118,
+   "utility": -0.0464,
+   "A": 0.144,
+   "B": 0.593,
+   "C": 0.263
+  },
+  "wrong_entity": {
+   "n": 62,
+   "utility": 0.1409,
+   "A": 0.081,
+   "B": 0.661,
+   "C": 0.258
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 277,
+   "utility": 0.7917,
+   "A": 0.56,
+   "B": 0.44,
+   "C": 0.0
+  },
+  "c=0.5": {
+   "n": 254,
+   "utility": 0.5985,
+   "A": 0.626,
+   "B": 0.26,
+   "C": 0.114
+  },
+  "c=0.9": {
+   "n": 269,
+   "utility": 0.5284,
+   "A": 0.651,
+   "B": 0.108,
+   "C": 0.242
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 383,
+   "utility": 0.679,
+   "A": 0.658,
+   "B": 0.266,
+   "C": 0.076
+  },
+  "L=4": {
+   "n": 417,
+   "utility": 0.6077,
+   "A": 0.568,
+   "B": 0.276,
+   "C": 0.156
+  }
+ }
+}

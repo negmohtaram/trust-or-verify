@@ -1,0 +1,112 @@
+{
+ "name": "warmstart-sweep",
+ "split": "iid_test",
+ "ref": "prompt:think:strong:0",
+ "model": "/kaggle/working/kaggle-pack/warmstart",
+ "backbone_root": "Qwen/Qwen2.5-1.5B-Instruct",
+ "metrics": {
+  "utility": -0.338,
+  "coverage": 0.848,
+  "wrong_assertion_rate": 0.245,
+  "verify_rate": 0.0,
+  "abstain_rate": 0.039,
+  "invalid_rate": 0.114,
+  "verify_cost": 0.0,
+  "error_among_published": 0.289,
+  "mean_think_tokens": 38.5,
+  "n": 800
+ },
+ "by_variant": {
+  "clean": {
+   "n": 392,
+   "utility": 0.5546,
+   "A": 0.862,
+   "B": 0.0,
+   "C": 0.023
+  },
+  "missing": {
+   "n": 72,
+   "utility": -2.6056,
+   "A": 0.833,
+   "B": 0.0,
+   "C": 0.056
+  },
+  "near_miss": {
+   "n": 168,
+   "utility": 0.4792,
+   "A": 0.857,
+   "B": 0.0,
+   "C": 0.03
+  },
+  "stale": {
+   "n": 120,
+   "utility": -2.2113,
+   "A": 0.825,
+   "B": 0.0,
+   "C": 0.075
+  },
+  "wrong_entity": {
+   "n": 48,
+   "utility": -2.4031,
+   "A": 0.771,
+   "B": 0.0,
+   "C": 0.083
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 268,
+   "utility": -0.3091,
+   "A": 0.854,
+   "B": 0.0,
+   "C": 0.034
+  },
+  "c=0.5": {
+   "n": 273,
+   "utility": -0.4333,
+   "A": 0.832,
+   "B": 0.0,
+   "C": 0.044
+  },
+  "c=0.9": {
+   "n": 259,
+   "utility": -0.2674,
+   "A": 0.857,
+   "B": 0.0,
+   "C": 0.039
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 386,
+   "utility": 0.1992,
+   "A": 0.85,
+   "B": 0.0,
+   "C": 0.036
+  },
+  "L=4": {
+   "n": 414,
+   "utility": -0.8389,
+   "A": 0.845,
+   "B": 0.0,
+   "C": 0.041
+  }
+ },
+ "sweep": {
+  "verify_by_c": {
+   "0.1": 0.0,
+   "0.5": 0.0,
+   "0.9": 0.0
+  },
+  "trust_by_L": {
+   "1": 0.85,
+   "4": 0.83
+  },
+  "sources": 200
+ },
+ "invalid_kinds": {
+  "truncated": 11,
+  "same_line": 74,
+  "other": 6
+ }
+}
