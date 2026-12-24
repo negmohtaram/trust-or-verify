@@ -1,0 +1,18 @@
+{
+ "name": "grpo-token-shuffled-s17-checkpoint-25-sampled4",
+ "split": "iid_test",
+ "ref": "/kaggle/working/runs/grpo-token-shuffled-s17/checkpoint-25",
+ "samples": 4,
+ "metrics": {
+  "utility": 0.0796,
+  "coverage": 0.631,
+  "wrong_assertion_rate": 0.017,
+  "verify_rate": 0.847,
+  "abstain_rate": 0.093,
+  "invalid_rate": 0.004,
+  "verify_cost": 0.421,
+  "error_among_published": 0.312,
+  "n": 3200
+ },
+ "all_samples_agree": 0.546
+}

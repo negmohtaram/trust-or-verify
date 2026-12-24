@@ -6,7 +6,48 @@ A tool can return HTTP 200 and a plausible value that is still wrong. The record
 
 The main method is reinforcement learning with Dr. GRPO and LoRA. It has to beat a calibrated decision rule, a strong prompt, and a supervised reliability estimator that feeds the same decision rule. The score is utility per episode. Wrong assertions and coverage are reported next to it, together with the cost of checks. The test set uses held-out tickets plus one fault type that training never sees.
 
-Status: GRPO training is under way, with checkpoints chosen on validation. The test sets stay unused until one checkpoint is frozen.
+Status: finished. Checkpoints and prompts were fixed on validation and committed in `outputs/frozen.json`, then both test sets were run once (December 2026).
+
+## Results
+
+The IID test has 800 episodes from new tickets with the training fault types. The held-out test has 600 episodes, and its faulty ones use the fault that training never sees. Utility per episode, with 95% intervals from a paired bootstrap over tickets.
+
+| Method | IID test | Held-out test |
+|---|---:|---:|
+| Always trust | −0.069 [−0.175, 0.034] | −0.065 [−0.180, 0.055] |
+| Always verify | 0.124 [0.091, 0.157] | 0.135 [0.094, 0.176] |
+| Strong prompt, token, zero-shot | 0.117 [0.083, 0.151] | 0.135 [0.094, 0.175] |
+| Strong prompt, token, 4-shot | 0.139 [0.099, 0.178] | 0.121 [0.087, 0.156] |
+| Strong prompt, think, zero-shot | 0.020 [−0.082, 0.120] | −0.065 [−0.180, 0.055] |
+| Strong prompt, think, 4-shot | 0.135 [0.048, 0.220] | 0.104 [−0.006, 0.213] |
+| GRPO, token | 0.123 [0.091, 0.155] | 0.134 [0.094, 0.175] |
+| GRPO, token, shuffled rewards | 0.117 [0.083, 0.151] | 0.134 [0.094, 0.175] |
+| GRPO, think | 0.055 [−0.042, 0.147] | 0.016 [−0.095, 0.129] |
+| GRPO, think, shuffled rewards | 0.011 [−0.088, 0.110] | −0.030 [−0.149, 0.088] |
+| Full-information learner | 0.123 [0.091, 0.156] | 0.135 [0.094, 0.176] |
+| Reliability estimator + Bayes rule | 0.627 [0.587, 0.665] | 0.550 [0.476, 0.616] |
+| Risk router + Bayes rule | 0.642 [0.600, 0.682] | 0.299 [0.207, 0.392] |
+| Oracle (not deployable) | 0.770 [0.746, 0.793] | 0.780 [0.754, 0.806] |
+
+**GRPO did not learn the decision.** The token policy verifies 98 to 100% of episodes, like the prompt it started from, and beats that prompt by 0.006 [0.000, 0.018]. Its shuffled-reward control gives the prompt's answer on 1,399 of the 1,400 test episodes. In the think arm, training mostly repaired the output format, and invalid answers fell from 12% to 0.3% on validation. Against its shuffled control the think policy gains 0.044 [0.008, 0.082], almost all of it from abstaining more on missing and stale answers. It still trusts 78% of the stale ones and never verifies. Four worked examples in the prompt did better than 200 GRPO steps, by 0.080 [0.002, 0.161].
+
+**No language-model policy learned the price of a check.** Shown the same episodes at c = 0.1 and c = 0.9, the trained policies verify at the same rate. The 4-shot prompts verify more when checking costs more. The router, which takes c from the episode, verifies 44% of episodes at c = 0.1 and 11% at c = 0.9.
+
+**The estimator generalised where hand-made features did not.** On the IID test the reliability estimator and the risk router tie (difference −0.015 [−0.050, 0.022]). On the held-out test the router falls to 0.299 while the estimator keeps 0.550, a gap of 0.250 [0.145, 0.353]. In a drift episode the wrong agency still appears in the response text, so the router's agency-match feature reads the case as safe. The router trusts 57% of drift episodes and the estimator 23%.
+
+A null rule was fixed before any checkpoint was evaluated. At the checkpoint nearest step 120, training with correct rewards had to beat both the starting prompt and the shuffled control by 0.05 on validation, and it failed in both arms. These results are therefore reported as a null for GRPO at this scale. Supervised reliability estimation with an explicit decision rule did far better on both test sets.
+
+```bash
+make report        # tables, intervals and plots from the committed outputs/eval files
+```
+
+## Limits
+
+- One seed, one model size (Qwen2.5-1.5B-Instruct), LoRA rank 8, learning rate 1e-5 and 200 steps. More steps, a higher learning rate or a larger model would be a new experiment.
+- The faults are injected into real records by code. The results cover these fault types, not failures observed from production APIs.
+- Verification is scored by its expected value and never executed.
+- Training ran on free T4 GPUs. Two think runs were stopped by a usage limit and resumed from a saved checkpoint, and the token shuffled run and all evaluations ran on Kaggle instead of Colab. Token shuffled checkpoints scored on Kaggle gave exactly the answers of the same starting prompt scored on Colab, on all 300 validation episodes.
+- The think warm start was lost once and rebuilt with the same settings. The rebuilt copy matched the original on more than 95% of validation decisions.
 
 ## Reward
 
@@ -30,7 +71,7 @@ This rebuilds every split from the frozen snapshot. `data/episodes_summary.json`
 
 ## Baselines on validation
 
-300 validation episodes, utility per episode with the expected value for verify. The test sets have not been used. Prompted, Qwen2.5-1.5B-Instruct verifies almost everything: whether it trusts tracks correctness only at chance level (AUROC about 0.51), and the only fault it catches is a visibly empty field. Asked to write a check before deciding, it skips the check zero-shot (3 tokens on average). With four worked examples it writes one every time and gets the visible facts right, for example whether the IDs match (291 of 300). It still trusts 36 of 44 stale answers after stating their cache age, so reading the evidence does not turn into acting on it.
+300 validation episodes, utility per episode with the expected value for verify. Prompted, Qwen2.5-1.5B-Instruct verifies almost everything: whether it trusts tracks correctness only at chance level (AUROC about 0.51), and the only fault it catches is a visibly empty field. Asked to write a check before deciding, it skips the check zero-shot (3 tokens on average). With four worked examples it writes one every time and gets the visible facts right, for example whether the IDs match (291 of 300). It still trusts 36 of 44 stale answers after stating their cache age, so reading the evidence does not turn into acting on it.
 
 | Method | Utility | Wrong assertions | Coverage | Verify cost / episode |
 |---|---:|---:|---:|---:|

@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" font-family="sans-serif">
+<g transform="translate(0,0)">
+<text x="180.0" y="16" text-anchor="middle" font-size="13">iid_test</text>
+<line x1="44" y1="256" x2="350" y2="256" stroke="#888"/>
+<line x1="44" y1="24" x2="44" y2="256" stroke="#888"/>
+<text x="202.0" y="290" text-anchor="middle" font-size="11">coverage</text>
+<text x="12" y="150.0" font-size="11" transform="rotate(-90 12 150.0)" text-anchor="middle">wrong assertions</text>
+<circle cx="350.0" cy="54.3" r="4" fill="#6b7cff"/>
+<text x="356.0" y="48.3" font-size="9">always_A</text>
+<circle cx="248.7" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="254.7" y="250.0" font-size="9">always_B</text>
+<circle cx="44.0" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="50.0" y="250.0" font-size="9">always_C</text>
+<circle cx="244.7" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="250.7" y="250.0" font-size="9">prompt-token-base</text>
+<circle cx="345.1" cy="59.6" r="4" fill="#6b7cff"/>
+<text x="351.1" y="53.6" font-size="9">prompt-think-base</text>
+<circle cx="246.6" cy="255.3" r="4" fill="#6b7cff"/>
+<text x="252.6" y="249.3" font-size="9">prompt-token-strong</text>
+<circle cx="230.0" cy="251.3" r="4" fill="#6b7cff"/>
+<text x="236.0" y="245.3" font-size="9">prompt-token-strong-4shot</text>
+<circle cx="340.2" cy="75.1" r="4" fill="#6b7cff"/>
+<text x="346.2" y="69.1" font-size="9">prompt-think-strong</text>
+<circle cx="321.2" cy="126.2" r="4" fill="#6b7cff"/>
+<text x="327.2" y="120.2" font-size="9">prompt-think-strong-4shot</text>
+<circle cx="302.3" cy="96.6" r="4" fill="#6b7cff"/>
+<text x="308.3" y="90.6" font-size="9">warmstart</text>
+<circle cx="298.9" cy="237.2" r="4" fill="#6b7cff"/>
+<text x="304.9" y="231.2" font-size="9">router</text>
+<circle cx="301.0" cy="231.1" r="4" fill="#6b7cff"/>
+<text x="307.0" y="225.1" font-size="9">estimator-s17</text>
+<circle cx="248.1" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="254.1" y="250.0" font-size="9">full_info-s17-checkpoint-200</text>
+<circle cx="246.6" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="252.6" y="250.0" font-size="9">grpo-token-correct-s17-checkpoint-25</text>
+<circle cx="318.5" cy="99.3" r="4" fill="#6b7cff"/>
+<text x="324.5" y="93.3" font-size="9">grpo-think-correct-s17-checkpoint-200</text>
+<circle cx="246.6" cy="255.3" r="4" fill="#6b7cff"/>
+<text x="252.6" y="249.3" font-size="9">grpo-token-shuffled-s17-checkpoint-25</text>
+<circle cx="328.6" cy="84.5" r="4" fill="#6b7cff"/>
+<text x="334.6" y="78.5" font-size="9">grpo-think-shuffled-s17-checkpoint-100</text>
+<circle cx="307.5" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="313.5" y="250.0" font-size="9">oracle</text>
+</g>
+<g transform="translate(380,0)">
+<text x="180.0" y="16" text-anchor="middle" font-size="13">heldout_test</text>
+<line x1="44" y1="256" x2="350" y2="256" stroke="#888"/>
+<line x1="44" y1="24" x2="44" y2="256" stroke="#888"/>
+<text x="202.0" y="290" text-anchor="middle" font-size="11">coverage</text>
+<text x="12" y="150.0" font-size="11" transform="rotate(-90 12 150.0)" text-anchor="middle">wrong assertions</text>
+<circle cx="350.0" cy="54.3" r="4" fill="#6b7cff"/>
+<text x="356.0" y="48.3" font-size="9">always_A</text>
+<circle cx="249.9" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="255.9" y="250.0" font-size="9">always_B</text>
+<circle cx="44.0" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="50.0" y="250.0" font-size="9">always_C</text>
+<circle cx="247.8" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="253.8" y="250.0" font-size="9">prompt-token-base</text>
+<circle cx="337.1" cy="62.3" r="4" fill="#6b7cff"/>
+<text x="343.1" y="56.3" font-size="9">prompt-think-base</text>
+<circle cx="249.0" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="255.0" y="250.0" font-size="9">prompt-token-strong</text>
+<circle cx="191.5" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="197.5" y="250.0" font-size="9">prompt-token-strong-4shot</text>
+<circle cx="350.0" cy="54.3" r="4" fill="#6b7cff"/>
+<text x="356.0" y="48.3" font-size="9">prompt-think-strong</text>
+<circle cx="330.1" cy="109.4" r="4" fill="#6b7cff"/>
+<text x="336.1" y="103.4" font-size="9">prompt-think-strong-4shot</text>
+<circle cx="331.6" cy="65.7" r="4" fill="#6b7cff"/>
+<text x="337.6" y="59.7" font-size="9">warmstart</text>
+<circle cx="324.0" cy="141.7" r="4" fill="#6b7cff"/>
+<text x="330.0" y="135.7" font-size="9">router</text>
+<circle cx="313.0" cy="210.3" r="4" fill="#6b7cff"/>
+<text x="319.0" y="204.3" font-size="9">estimator-s17</text>
+<circle cx="249.9" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="255.9" y="250.0" font-size="9">full_info-s17-checkpoint-200</text>
+<circle cx="249.0" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="255.0" y="250.0" font-size="9">grpo-token-correct-s17-checkpoint-25</text>
+<circle cx="312.4" cy="94.6" r="4" fill="#6b7cff"/>
+<text x="318.4" y="88.6" font-size="9">grpo-think-correct-s17-checkpoint-200</text>
+<circle cx="249.0" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="255.0" y="250.0" font-size="9">grpo-token-shuffled-s17-checkpoint-25</text>
+<circle cx="333.8" cy="69.7" r="4" fill="#6b7cff"/>
+<text x="339.8" y="63.7" font-size="9">grpo-think-shuffled-s17-checkpoint-100</text>
+<circle cx="312.4" cy="256.0" r="4" fill="#6b7cff"/>
+<text x="318.4" y="250.0" font-size="9">oracle</text>
+</g>
+</svg>

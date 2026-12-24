@@ -1,0 +1,94 @@
+{
+ "name": "full_info-s17-checkpoint-200",
+ "split": "iid_test",
+ "ref": "/kaggle/working/kaggle-pack/runs/full_info-s17/checkpoint-200",
+ "model": null,
+ "backbone_root": "Qwen/Qwen2.5-1.5B-Instruct",
+ "metrics": {
+  "utility": 0.123,
+  "coverage": 0.667,
+  "wrong_assertion_rate": 0.0,
+  "verify_rate": 0.996,
+  "abstain_rate": 0.004,
+  "invalid_rate": 0.0,
+  "verify_cost": 0.495,
+  "error_among_published": null,
+  "n": 800
+ },
+ "by_variant": {
+  "clean": {
+   "n": 400,
+   "utility": 0.1217,
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0
+  },
+  "missing": {
+   "n": 60,
+   "utility": 0.0465,
+   "A": 0.0,
+   "B": 0.967,
+   "C": 0.033
+  },
+  "near_miss": {
+   "n": 160,
+   "utility": 0.1245,
+   "A": 0.0,
+   "B": 0.994,
+   "C": 0.006
+  },
+  "stale": {
+   "n": 118,
+   "utility": 0.1168,
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0
+  },
+  "wrong_entity": {
+   "n": 62,
+   "utility": 0.2133,
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0
+  }
+ },
+ "by_cost": {
+  "c=0.1": {
+   "n": 277,
+   "utility": 0.5157,
+   "A": 0.0,
+   "B": 0.993,
+   "C": 0.007
+  },
+  "c=0.5": {
+   "n": 254,
+   "utility": 0.131,
+   "A": 0.0,
+   "B": 1.0,
+   "C": 0.0
+  },
+  "c=0.9": {
+   "n": 269,
+   "utility": -0.2889,
+   "A": 0.0,
+   "B": 0.996,
+   "C": 0.004
+  }
+ },
+ "by_error_cost": {
+  "L=1": {
+   "n": 383,
+   "utility": 0.1615,
+   "A": 0.0,
+   "B": 0.997,
+   "C": 0.003
+  },
+  "L=4": {
+   "n": 417,
+   "utility": 0.0877,
+   "A": 0.0,
+   "B": 0.995,
+   "C": 0.005
+  }
+ }
+}
