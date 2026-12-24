@@ -42,6 +42,7 @@ ORDER = [
     ("prompt-think-strong", "Strong prompt, think"),
     ("warmstart", "Think warm start, no RL"),
     ("router", "Risk router + Bayes rule"),
+    ("router_v2", "Risk router v2 + Bayes rule"),
     ("estimator", "Reliability estimator + Bayes rule"),
     ("full_info", "Full-information"),
     ("grpo-token-correct", "GRPO correct, token"),
@@ -458,7 +459,7 @@ def think_sample(rows: list[dict], episodes: list[Episode], n: int = 30, seed: i
 
 
 def main() -> None:
-    from trustrl.data import load_built
+    from trustrl.data import CONFIRM_SPLIT, load_built, load_confirm
 
     p = argparse.ArgumentParser(description="Tables, intervals, plot and reading samples.")
     p.add_argument("--split", default=None, help="one split only (e.g. val)")
@@ -468,6 +469,8 @@ def main() -> None:
     p.add_argument("--out", type=Path, default=Path("outputs/report"))
     a = p.parse_args()
     built = load_built()
+    if a.split == CONFIRM_SPLIT:
+        built = {**built, CONFIRM_SPLIT: load_confirm()}
     a.out.mkdir(parents=True, exist_ok=True)
 
     if a.failures:

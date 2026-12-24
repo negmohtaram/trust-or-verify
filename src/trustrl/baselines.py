@@ -113,14 +113,22 @@ FEATURE_NAMES = (
 RARE_PAIR = 3  # a (problem, detail) pair shown fewer times than this in train is "rare"
 
 
-def router_features(view: dict, pair_counts: Counter) -> list[float]:
-    """Feature vector from the rendered response, the question type and the candidate."""
+def router_features(view: dict, pair_counts: Counter, candidate_text: bool = False) -> list[float]:
+    """Feature vector from the rendered response, the question type and the candidate.
+
+    candidate_text=True (router v2) asks whether the notes name the candidate's agency
+    instead of the agency in the asked field. In every training episode the candidate is
+    read from that field, so both versions give the same features there."""
     qtype = view["question_type"]
     r = parse_response(render_tool_response(view))
     text = r["resolution"].lower()
     code = canonical(r["agency"], "agency")
     names_shown = bool(code) and names_agency(r["resolution"], code)
     names_other = any(names_agency(r["resolution"], a) for a in AGENCY_NAMES if a != code)
+    if candidate_text and qtype == "agency":
+        cand_code = canonical(view["candidate"], "agency")
+        names_shown = bool(cand_code) and names_agency(r["resolution"], cand_code)
+        names_other = any(names_agency(r["resolution"], a) for a in AGENCY_NAMES if a != cand_code)
     field_value = r[FIELD_FOR[qtype]]
     if qtype == "status":
         field_answer = ("Yes" if field_value == "Closed" else "No") if field_value else ""
@@ -211,15 +219,29 @@ def costs_only_actions(train: list[Episode], episodes: list[Episode]) -> list[st
     return [table[cost_cell(e)] for e in episodes]
 
 
+V2_DROPPED = FEATURE_NAMES.index("requested_blank")
+
+
 class RiskRouter:
-    def __init__(self, train: list[Episode]):
+    """version 1: the router as built. version 2: text features measured against the
+    candidate, and `requested_blank` removed, because in training it fires exactly when
+    `candidate_not_in_field` does, so the two shared one penalty."""
+
+    def __init__(self, train: list[Episode], version: int = 1):
+        self.version = version
         self.pairs = pair_counts_from(train)
-        X = [router_features(visible_view(e), self.pairs) for e in train]
+        X = [self.features(e) for e in train]
         self.w = fit_logistic(X, [int(e.candidate_correct) for e in train])
         self.a, self.b = 1.0, 0.0
 
+    def features(self, e: Episode) -> list[float]:
+        x = router_features(visible_view(e), self.pairs, candidate_text=self.version == 2)
+        if self.version == 2:
+            del x[V2_DROPPED]
+        return x
+
     def z(self, e: Episode) -> float:
-        return logit(self.w, router_features(visible_view(e), self.pairs))
+        return logit(self.w, self.features(e))
 
     def calibrate(self, val: list[Episode]) -> None:
         self.a, self.b = fit_platt(

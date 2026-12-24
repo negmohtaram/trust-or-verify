@@ -24,7 +24,7 @@ from trustrl.faults import Episode, order_key
 from trustrl.gpu import require_gpu
 from trustrl.reward import ACTIONS
 
-TEST_SPLITS = ("iid_test", "heldout_test")
+TEST_SPLITS = ("iid_test", "heldout_test", "confirm_test")
 FROZEN = Path("outputs/frozen.json")
 LLM_METHODS = ("prompt", "adapter", "estimator")
 
@@ -157,8 +157,8 @@ def cheap_actions(method: str, episodes: list[Episode], built: dict) -> list[str
         return [oracle_action(e) for e in episodes]
     if method == "costs_only":
         return costs_only_actions(built["train"], episodes)
-    if method == "router":
-        router = RiskRouter(built["train"])
+    if method in ("router", "router_v2"):
+        router = RiskRouter(built["train"], version=2 if method == "router_v2" else 1)
         router.calibrate(built["val"])
         return [router.act(e) for e in episodes]
     raise ValueError(method)
@@ -189,7 +189,7 @@ def write(out: Path, name: str, rows: list[dict], summary: dict) -> None:
 
 
 def main() -> None:
-    from trustrl.data import data_seed, load_built
+    from trustrl.data import CONFIRM_SPLIT, data_seed, load_built, load_confirm
 
     p = argparse.ArgumentParser(description="Evaluate one method on one split.")
     p.add_argument(
@@ -200,6 +200,7 @@ def main() -> None:
             "always_B",
             "always_C",
             "costs_only",
+            "router_v2",
             "oracle",
             "router",
             *LLM_METHODS,
@@ -223,6 +224,8 @@ def main() -> None:
         require_gpu()
 
     built, seed = load_built(), data_seed()
+    if a.split == CONFIRM_SPLIT:
+        built = {**built, CONFIRM_SPLIT: load_confirm()}
     episodes = built[a.split][: a.limit or None]
     if a.sweep:
         episodes = sweep_set(episodes, a.arm, seed)
