@@ -77,42 +77,6 @@ def build_cue(confirm: list[Episode]) -> list[Episode]:
     return [cue_episode(s, p, n) for s in cue_sources(confirm) for p, n in CELLS]
 
 
-NAMES_SPLIT = "cue_names_test"
-NAME_VERSIONS = (
-    "nested",
-    "nested+rev",
-    "nested_syn",
-    "nested_syn+rev",
-    "nested_legend",
-    "nested_legend+rev",
-)
-
-
-def build_cue_names(confirm: list[Episode]) -> list[Episode]:
-    """The cue-test episodes re-rendered with other department key names and orders
-    (docs/FIELD_NAMES_PROTOCOL.md). Ids end in @<version>."""
-    return [
-        replace(e, template=v, split=NAMES_SPLIT, episode_id=f"{e.episode_id}@{v}")
-        for v in NAME_VERSIONS
-        for e in build_cue(confirm)
-    ]
-
-
-def names_report(p: dict[str, float]) -> dict:
-    by_version: dict[str, dict[str, float]] = {}
-    for eid, x in p.items():
-        base, _, version = eid.rpartition("@")
-        by_version.setdefault(version, {})[base] = x
-    out = {v: cue_report(by_version[v]) for v in NAME_VERSIONS if v in by_version}
-    if "nested" in out and "nested_syn" in out:
-        out["syn_over_original"] = round(
-            out["nested_syn"]["placement_blank_notes"]["mean"]
-            / out["nested"]["placement_blank_notes"]["mean"],
-            3,
-        )
-    return out
-
-
 def parse_id(episode_id: str) -> tuple[str, str, str, str]:
     """(source id, source kind, placement, notes)."""
     src, tag = episode_id.split("~")
@@ -190,16 +154,8 @@ def main() -> None:
 
     ap = argparse.ArgumentParser(description="Cue test report.")
     ap.add_argument("--estimator", type=Path, default=None, help="estimator JSONL on cue_test")
-    ap.add_argument("--names", type=Path, default=None, help="estimator JSONL on cue_names_test")
     ap.add_argument("--out", type=Path, default=Path("outputs/report/cue-test.json"))
     a = ap.parse_args()
-    if a.names:
-        rows = [json.loads(x) for x in a.names.read_text().splitlines() if x]
-        report = names_report({r["episode_id"]: r["p"] for r in rows})
-        out = a.out.with_name("cue-names-test.json")
-        out.write_text(json.dumps(report, indent=1) + "\n")
-        print(json.dumps(report, indent=1))
-        return
     built = load_built()
     episodes = build_cue(load_confirm())
     report = {
